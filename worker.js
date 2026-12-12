@@ -1,4 +1,3 @@
-```javascript
 /**
  * ============================================================================
  *  🛡️ GROUP GUARD — Full Rose+ Telegram Group Management Bot
