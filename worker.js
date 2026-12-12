@@ -30,6 +30,82 @@ const DEFAULT_FUNNY = {
   rules_head: "📜 গ্রুপের সংবিধান নিচে দেওয়া হলো—না মানলে কিন্তু আমার হাতুড়ি রেডি আছে!"
 };
 
+const DEFAULT_FUNNY_EN = {
+  warn: "⚠️ Warning ({count}/{limit})! Don't act too smart, hit the limit and you're flying straight to Mars!",
+  warn_limit: "🚨 {count}/{limit} warnings reached! Patience officially expired — penalty applied ({action})!",
+  ban: "🔨 The admin hammer has spoken! Don't look left or right, straight to the exit — bye bye!",
+  unban: "🕊️ Mercy granted! Behave properly this time or it's back to jail!",
+  kick: "🥾 Gently booted on boss's orders! You can come back, just behave!",
+  mute: "🤐 Duct tape applied! Sit quietly and read everyone else's chat for now.",
+  unmute: "🔊 Duct tape removed! You may speak again.",
+  purge: "🧹 Swept away {count} messages! The group is sparkling clean now.",
+  admin_vs_admin: "😂 Trying to overthrow the throne? {target} is a boss just like you — hands off!",
+  not_admin: "🤨 Want to be an admin that badly? Earn the badge first, then give orders!",
+  self_action: "🤦‍♂️ Punishing yourself? Bro, go drink some cold water!",
+  target_bot: "😎 Trying to take me down? I'm the guardian of this group — think twice!",
+  lock_links: "🚫 Links are forbidden here! Tossed it straight in the trash.",
+  lock_generic: "🔒 Sending {type} is locked right now — nothing escapes my radar!",
+  blacklist: "🧼 Watch your language! Message deleted and mouth washed with soap.",
+  flood: "🌊 Slow down! Why flooding the chat? Take a breath — penalty ({action}) applied!",
+  fsub: "📢 Join our channel first boss, then chat here! Tap the button below.",
+  nightmode: "🌙 Sleeping hours! Night Mode is active — see you in the morning!",
+  captcha_ask: "🤖 Hold on! Human or robot? Prove you're human using the button below!",
+  captcha_pass: "✅ Verified human! Welcome to the group — enjoy chatting!",
+  welcome: "🎉 Look who's here — {mention}! Bring the snacks everyone, welcome to {group}!",
+  goodbye: "👋 {mention} left us... Farewell, friend!",
+  afk_set: "😴 {mention} is now AFK (Reason: {reason}). Don't disturb!",
+  afk_back: "☀️ Welcome back {mention}! Finally returned from AFK!",
+  afk_mention: "💤 {target} is currently AFK (Reason: {reason}).",
+  report: "🚨 Red alert! Admins assemble, trouble spotted here!",
+  rules_head: "📜 Group constitution below — break them and meet my hammer!"
+};
+
+const PROFILE_QUOTES = {
+  bn: [
+    "রিপ্লাই কম, কিন্তু স্ক্রিনশটের আর্কাইভ বিশাল।",
+    "গ্রুপের নীরব দর্শক, কিন্তু সব খবর রাখে!",
+    "চ্যাট শুরু হলেই এনার এন্ট্রি মাস্ট!",
+    "বস লেভেল অ্যাক্টিভিটি — গ্রুপের আসল প্রাণ!",
+    "অনলাইন থাকে ২৪ ঘণ্টা, কিন্তু কাজের সময় AFK!",
+    "কথা কম বলে, কিন্তু যখন বলে তখন আগুন ঝরে!"
+  ],
+  en: [
+    "Few replies, but a massive archive of screenshots.",
+    "Silent observer who knows every single group secret!",
+    "The chat isn't alive until this legend shows up!",
+    "Boss-level activity — the heartbeat of this group!",
+    "Online 24/7, mysteriously AFK when needed!",
+    "Speaks rarely, drops absolute fire every time!"
+  ]
+};
+
+const UI_TEXT = {
+  bn: {
+    lang_set: "✅ গ্রুপের ভাষা এখন <b>বাংলা (BN)</b> সেট করা হয়েছে!",
+    lang_pick: "🌐 এই গ্রুপের ভাষা বেছে নাও:",
+    lb_title: "🏆 টপ অ্যাক্টিভ লিডারবোর্ড",
+    lb_empty: "এখনো কোনো মেসেজ ডাটা জমা হয়নি—কথা বলা শুরু করো!",
+    lb_footer: "বেশি মেসেজ দিয়ে #১ র‍্যাংকে ওঠো!",
+    btn_lb: "🏆 Leaderboard",
+    btn_refresh: "🔄 Refresh",
+    btn_profile: "🪪 My Profile",
+    prof_title: "🪪 প্রোফাইল কার্ড",
+    no_perm: "শুধু অ্যাডমিনরা এটি পরিবর্তন করতে পারবে!"
+  },
+  en: {
+    lang_set: "✅ Group language is now set to <b>English (EN)</b>!",
+    lang_pick: "🌐 Choose this group's language:",
+    lb_title: "🏆 Top Active Leaderboard",
+    lb_empty: "No message activity recorded yet — start chatting!",
+    lb_footer: "Chat more to claim the #1 rank!",
+    btn_lb: "🏆 Leaderboard",
+    btn_refresh: "🔄 Refresh",
+    btn_profile: "🪪 My Profile",
+    prof_title: "🪪 Profile Card",
+    no_perm: "Only group admins can change this!"
+  }
+};
+
 const LOCK_TYPES = [
   "links", "forward", "photo", "video", "sticker",
   "gif", "voice", "audio", "document", "poll", "bots", "all"
@@ -91,8 +167,17 @@ function escHtml(str = "") {
     .replace(/"/g, "&quot;");
 }
 
+function escXml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 function userMention(user) {
-  if (!user) return "কেউ একজন";
+  if (!user) return "User";
   const name = escHtml([user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "User");
   return '<a href="tg://user?id=' + user.id + '">' + name + "</a>";
 }
@@ -128,14 +213,39 @@ function parseButtons(rawText) {
     return "";
   }).trim();
   const rows = [];
-  for (let i = 0; i < buttons.length; i += 2) {
-    rows.push(buttons.slice(i, i + 2));
-  }
+  for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2));
   return { text: cleanText, rows };
 }
 
 function pickRandom(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function calcLevel(msgs, karma) {
+  const xp = (msgs * 10) + (karma * 25);
+  const level = Math.max(1, Math.floor(Math.sqrt(xp / 50)) + 1);
+  const prevReq = Math.pow(level - 1, 2) * 50;
+  const nextReq = Math.pow(level, 2) * 50;
+  const curXp = Math.max(0, xp - prevReq);
+  const span = Math.max(50, nextReq - prevReq);
+  const pct = Math.min(100, Math.round((curXp / span) * 100));
+  return { level, xp, curXp, span, pct };
+}
+
+function getLang(cfg) {
+  return cfg?.lang === "en" ? "en" : "bn";
+}
+
+function tUI(cfg, key) {
+  const l = getLang(cfg);
+  return (UI_TEXT[l] && UI_TEXT[l][key]) || UI_TEXT.bn[key] || key;
+}
+
+function getFunny(cfg, key, vars = {}) {
+  const l = getLang(cfg);
+  const base = l === "en" ? DEFAULT_FUNNY_EN : DEFAULT_FUNNY;
+  const tpl = (cfg.funny && cfg.funny[key]) || base[key] || DEFAULT_FUNNY[key] || "";
+  return fillVars(tpl, vars);
 }
 
 async function tg(env, method, payload = {}) {
@@ -177,6 +287,7 @@ function defaultGroupConfig(chatId, title = "Group") {
   return {
     id: chatId,
     title,
+    lang: "bn",
     welcome: { enabled: true, text: DEFAULT_FUNNY.welcome, media: null, mediaType: null, buttons: [], cleanLast: true, lastMsgId: null, autoDelete: 0 },
     goodbye: { enabled: true, text: DEFAULT_FUNNY.goodbye, autoDelete: 0 },
     captcha: { enabled: false, mode: "button", timeout: 60 },
@@ -230,11 +341,6 @@ async function saveGroup(env, chatId, cfg) {
   }
 }
 
-function getFunny(cfg, key, vars = {}) {
-  const tpl = (cfg.funny && cfg.funny[key]) || DEFAULT_FUNNY[key] || "";
-  return fillVars(tpl, vars);
-}
-
 async function cacheUser(env, user) {
   if (!user || !user.id || !user.username) return;
   await env.BOT_KV.put("uname:" + user.username.toLowerCase(), JSON.stringify({
@@ -280,13 +386,175 @@ async function logAction(env, cfg, text) {
   });
 }
 
+// ─── Real-Time Message Counter (Every message counted!) ───
+async function recordMessageStat(env, cfg, chatId, user) {
+  if (!user || user.is_bot) return;
+  const uid = String(user.id);
+  const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "User";
+  if (!cfg.stats[uid]) cfg.stats[uid] = { n: name, u: user.username || "", c: 0, last: Date.now() };
+  cfg.stats[uid].c += 1;
+  cfg.stats[uid].n = name;
+  if (user.username) cfg.stats[uid].u = user.username;
+  cfg.stats[uid].last = Date.now();
+  await saveGroup(env, chatId, cfg);
+}
+
+// ─── Visual Dark-Gold Profile Card (SVG -> PNG via wsrv.nl) ───
+function buildProfileCardUrl(origin, params) {
+  const qs = new URLSearchParams(params).toString();
+  const svgUrl = origin + "/card.svg?" + qs;
+  return "https://wsrv.nl/?url=" + encodeURIComponent(svgUrl) + "&output=png&w=900";
+}
+
+function renderProfileCardSvg(p) {
+  const name = escXml((p.get("name") || "Member").slice(0, 22));
+  const sub = escXml((p.get("sub") || "Active Member").slice(0, 30));
+  const role = escXml((p.get("role") || "MEMBER").toUpperCase());
+  const rank = escXml(p.get("rank") || "1");
+  const total = escXml(p.get("total") || "1");
+  const msgs = escXml(p.get("msgs") || "0");
+  const karma = escXml(p.get("karma") || "0");
+  const level = escXml(p.get("lvl") || "1");
+  const curXp = escXml(p.get("cxp") || "0");
+  const spanXp = escXml(p.get("sxp") || "50");
+  const pct = Math.max(4, Math.min(100, Number(p.get("pct") || "10")));
+  const barW = Math.round((pct / 100) * 700);
+  const initial = escXml((p.get("name") || "U").trim().charAt(0).toUpperCase() || "U");
+  const group = escXml((p.get("grp") || BOT_NAME).slice(0, 26));
+
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">',
+    "<defs>",
+    '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14110f"/><stop offset="100%" stop-color="#1e1712"/></linearGradient>',
+    '<linearGradient id="banner" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2b1e10"/><stop offset="50%" stop-color="#b46a1e"/><stop offset="100%" stop-color="#2b1e10"/></linearGradient>',
+    '<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fcd34d"/></linearGradient>',
+    "</defs>",
+    '<rect width="900" height="520" rx="28" fill="url(#bg)"/>',
+    '<rect x="20" y="20" width="860" height="480" rx="24" fill="#181411" stroke="#473623" stroke-width="2"/>',
+    '<rect x="22" y="22" width="856" height="145" rx="22" fill="url(#banner)" opacity="0.9"/>',
+    '<rect x="705" y="42" width="150" height="32" rx="16" fill="#0f0c0a" opacity="0.75" stroke="#d97706" stroke-width="1"/>',
+    '<text x="780" y="63" text-anchor="middle" fill="#fde68a" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700">GROUP GUARD</text>',
+    '<text x="450" y="102" text-anchor="middle" fill="#fffbeb" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700">' + group + "</text>",
+    '<circle cx="105" cy="175" r="52" fill="#181411" stroke="#f59e0b" stroke-width="4"/>',
+    '<circle cx="105" cy="175" r="44" fill="#3b2713"/>',
+    '<text x="105" y="191" text-anchor="middle" fill="#fde68a" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" font-weight="700">' + initial + "</text>",
+    '<rect x="725" y="185" width="125" height="32" rx="16" fill="#291e14" stroke="#b45309" stroke-width="1.5"/>',
+    '<text x="787" y="206" text-anchor="middle" fill="#fbbf24" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700">• ' + role + "</text>",
+    '<text x="58" y="264" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">' + name + "</text>",
+    '<text x="58" y="292" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="16">' + sub + "</text>",
+    '<text x="842" y="264" text-anchor="end" fill="#4ade80" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600">• Active now</text>',
+    // 3 Stat Boxes
+    '<rect x="55" y="318" width="250" height="86" rx="14" fill="#211b16" stroke="#3b2f23" stroke-width="1.5"/>',
+    '<text x="180" y="360" text-anchor="middle" fill="#fbbf24" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">#' + rank + "</text>",
+    '<text x="180" y="388" text-anchor="middle" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="14">Rank of ' + total + "</text>",
+    '<rect x="325" y="318" width="250" height="86" rx="14" fill="#211b16" stroke="#3b2f23" stroke-width="1.5"/>',
+    '<text x="450" y="360" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">' + msgs + "</text>",
+    '<text x="450" y="388" text-anchor="middle" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="14">Messages</text>',
+    '<rect x="595" y="318" width="250" height="86" rx="14" fill="#211b16" stroke="#3b2f23" stroke-width="1.5"/>',
+    '<text x="720" y="360" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">' + karma + "</text>",
+    '<text x="720" y="388" text-anchor="middle" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="14">Karma</text>',
+    // Level & XP Bar
+    '<rect x="55" y="422" width="790" height="58" rx="14" fill="#211b16" stroke="#3b2f23" stroke-width="1.5"/>',
+    '<circle cx="92" cy="451" r="18" fill="url(#gold)"/>',
+    '<text x="92" y="457" text-anchor="middle" fill="#1c1917" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700">' + level + "</text>",
+    '<text x="125" y="444" fill="#e7e5e4" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700">LEVEL ' + level + "</text>",
+    '<text x="825" y="444" text-anchor="end" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="13">' + pct + "% · " + curXp + " / " + spanXp + " XP</text>",
+    '<rect x="125" y="456" width="700" height="10" rx="5" fill="#332920"/>',
+    '<rect x="125" y="456" width="' + barW + '" height="10" rx="5" fill="url(#gold)"/>',
+    "</svg>"
+  ].join("");
+}
+
+function buildLeaderboardContent(cfg) {
+  const sorted = Object.entries(cfg.stats || {}).sort((a, b) => b[1].c - a[1].c);
+  const top10 = sorted.slice(0, 10);
+  const totalMsgs = sorted.reduce((acc, [, d]) => acc + (d.c || 0), 0);
+  const medals = ["🥇", "🥈", "🥉"];
+  const lines = top10.map(([id, d], i) => {
+    const medal = medals[i] || ("<b>" + (i + 1) + ".</b>");
+    const k = cfg.karma?.[id] || 0;
+    const lv = calcLevel(d.c || 0, k).level;
+    return medal + ' <a href="tg://user?id=' + id + '">' + escHtml(d.n || "User") + "</a> — <b>" + d.c + "</b> msg · ⭐" + k + " · Lv." + lv;
+  });
+  const body = lines.length
+    ? lines.join("\n") + "\n\n📊 Total: <b>" + totalMsgs + "</b> messages · <b>" + sorted.length + "</b> active members"
+    : tUI(cfg, "lb_empty");
+  return formatQuote(tUI(cfg, "lb_title") + " — " + escHtml(cfg.title), body, tUI(cfg, "lb_footer"));
+}
+
+async function sendProfileCard(env, origin, chatId, replyToId, cfg, targetUser) {
+  const tid = String(targetUser.id);
+  const sorted = Object.entries(cfg.stats || {}).sort((a, b) => b[1].c - a[1].c);
+  const rankIdx = sorted.findIndex(([id]) => id === tid);
+  const rank = rankIdx >= 0 ? rankIdx + 1 : sorted.length + 1;
+  const totalMembers = Math.max(1, sorted.length);
+  const msgs = cfg.stats?.[tid]?.c || 0;
+  const karma = cfg.karma?.[tid] || 0;
+  const warns = cfg.warns?.[tid] || 0;
+  const lv = calcLevel(msgs, karma);
+
+  const st = await getMemberStatus(env, cfg.id, targetUser.id);
+  const role = st === "creator" ? "OWNER" : st === "administrator" ? "ADMIN" : "MEMBER";
+  const displayName = [targetUser.first_name, targetUser.last_name].filter(Boolean).join(" ") || targetUser.username || "User";
+  const sub = (targetUser.username ? "@" + targetUser.username + " · " : "") + (msgs >= 50 ? "Veteran" : msgs >= 10 ? "Regular" : "Newcomer");
+
+  const l = getLang(cfg);
+  const quote = PROFILE_QUOTES[l][Math.abs(Number(targetUser.id) || 0) % PROFILE_QUOTES[l].length];
+
+  const cardUrl = buildProfileCardUrl(origin, {
+    name: displayName,
+    sub,
+    role,
+    rank: String(rank),
+    total: String(totalMembers),
+    msgs: String(msgs),
+    karma: String(karma),
+    lvl: String(lv.level),
+    cxp: String(lv.curXp),
+    sxp: String(lv.span),
+    pct: String(lv.pct),
+    grp: cfg.title || BOT_NAME,
+    v: String(msgs)
+  });
+
+  const caption = userMention(targetUser) + "\n<i>“" + escHtml(quote) + "”</i>";
+  const reply_markup = {
+    inline_keyboard: [[
+      { text: tUI(cfg, "btn_lb"), callback_data: "ui:lb:" + cfg.id, style: "primary" },
+      { text: tUI(cfg, "btn_refresh"), callback_data: "ui:prof:" + cfg.id + ":" + targetUser.id, style: "success" }
+    ]]
+  };
+
+  const photoRes = await tg(env, "sendPhoto", {
+    chat_id: chatId,
+    photo: cardUrl,
+    caption,
+    parse_mode: "HTML",
+    ...(replyToId ? { reply_parameters: { message_id: replyToId, allow_sending_without_reply: true } } : {}),
+    reply_markup
+  });
+
+  if (!photoRes.ok) {
+    // Fallback clean text card if external PNG proxy is slow
+    const fallback = [
+      "👤 " + userMention(targetUser) + " (" + role + ")",
+      "🏆 Rank: <b>#" + rank + "</b> of " + totalMembers,
+      "💬 Messages: <b>" + msgs + "</b> · ⭐ Karma: <b>" + karma + "</b>",
+      "⚡ Level <b>" + lv.level + "</b> (" + lv.curXp + "/" + lv.span + " XP) · ⚠️ Warns: <b>" + warns + "/" + cfg.warnLimit + "</b>",
+      "<i>“" + escHtml(quote) + "”</i>"
+    ].join("\n");
+    return sendQuotedReply(env, chatId, replyToId, tUI(cfg, "prof_title"), fallback, { reply_markup });
+  }
+  return photoRes;
+}
+
 const MODULES = {
   admin: {
     title: "Admin & Group Setup",
     body: [
       "› <code>/adminlist</code> · <code>/staff</code> — অ্যাডমিন লিস্ট দেখো",
       "› <code>/promote</code> · <code>/demote</code> — অ্যাডমিন বানাও/সরাও",
-      "› <code>/title &lt;text&gt;</code> — অ্যাডমিন টাইটেল সেট করো",
+      "› <code>/title &lt;text&gt;</code> · <code>/lang</code> — ভাষা (BN/EN) বদলাও",
       "› <code>/setgtitle</code> · <code>/setgdesc</code> · <code>/invitelink</code>",
       "› <code>/setfunny &lt;key&gt; &lt;text&gt;</code> — ফানি রিপ্লাই এডিট"
     ].join("\n")
@@ -298,8 +566,7 @@ const MODULES = {
       "› <code>/unban</code> — ব্যান থেকে মুক্তি দাও",
       "› <code>/mute</code> · <code>/dmute</code> · <code>/smute</code> · <code>/tmute 1h</code>",
       "› <code>/unmute</code> — মুখের কসটেপ খোলো",
-      "› <code>/kick</code> · <code>/dkick</code> · <code>/skick</code> · <code>/softban</code> · <code>/kickme</code>",
-      "<i>Reply, @username বা numeric ID সাপোর্ট করে।</i>"
+      "› <code>/kick</code> · <code>/dkick</code> · <code>/skick</code> · <code>/softban</code> · <code>/kickme</code>"
     ].join("\n")
   },
   warns: {
@@ -317,8 +584,7 @@ const MODULES = {
       "› <code>/welcome on|off</code> · <code>/setwelcome</code> · <code>/resetwelcome</code>",
       "› <code>/welcomedelete &lt;sec&gt;</code> — অটো-ডিলিট টাইমার",
       "› <code>/goodbye on|off</code> · <code>/setgoodbye</code> · <code>/resetgoodbye</code>",
-      "› <code>/captcha on|off</code> · <code>/captchamode button|math|emoji</code>",
-      "<i>Welcome-এ ছবি/ভিডিও রিপ্লাই ও [Button](url) সাপোর্ট করে।</i>"
+      "› <code>/captcha on|off</code> · <code>/captchamode button|math|emoji</code>"
     ].join("\n")
   },
   locks: {
@@ -327,8 +593,7 @@ const MODULES = {
       "› <code>/lock &lt;type&gt;</code> · <code>/unlock &lt;type&gt;</code> · <code>/locks</code> · <code>/locktypes</code>",
       "› <code>/lockall</code> · <code>/unlockall</code> — এক ক্লিকে সব লক/আনলক",
       "› <code>/addblocklist &lt;word&gt;</code> · <code>/rmblocklist</code> · <code>/blacklist</code>",
-      "› <code>/fsub @channel|off</code> — Force Subscribe চালু/বন্ধ",
-      "› <code>/nightmode on|off [0 6]</code> — রাতের অটো গ্রুপ লক (BD Time)"
+      "› <code>/fsub @channel|off</code> · <code>/nightmode on|off [0 6]</code>"
     ].join("\n")
   },
   flood: {
@@ -344,8 +609,7 @@ const MODULES = {
     title: "Federations (Multi-Group Ban)",
     body: [
       "› <code>/newfed &lt;name&gt;</code> · <code>/joinfed &lt;fed_id&gt;</code> · <code>/leavefed</code>",
-      "› <code>/fedinfo</code> — ফেডারেশন তথ্য",
-      "› <code>/fban</code> · <code>/unfban</code> — একসাথে সব যুক্ত গ্রুপে গ্লোবাল ব্যান"
+      "› <code>/fedinfo</code> · <code>/fban</code> · <code>/unfban</code>"
     ].join("\n")
   },
   notes: {
@@ -362,8 +626,7 @@ const MODULES = {
     body: [
       "› <code>/del</code> · <code>/purge</code> — একসাথে অনেক মেসেজ ডিলিট",
       "› <code>/pin</code> · <code>/unpin</code> · <code>/unpinall</code>",
-      "› <code>/cleanservice on|off</code> — Join/Leave অটো-ডিলিট",
-      "› <code>/cleancommand on|off</code> — কমান্ড অটো-ডিলিট"
+      "› <code>/cleanservice on|off</code> · <code>/cleancommand on|off</code>"
     ].join("\n")
   },
   logs: {
@@ -375,21 +638,20 @@ const MODULES = {
     ].join("\n")
   },
   stats: {
-    title: "Stats, Karma & Panel",
+    title: "Profile Card, Leaderboard & Karma",
     body: [
-      "› <code>/top</code> · <code>/leaderboard</code> — সেরা অ্যাক্টিভ মেম্বার",
-      "› <code>/profile</code> · <code>/stats</code> · <code>/karma</code>",
+      "› <code>/profile</code> — ভিজ্যুয়াল ডার্ক-গোল্ড প্রোফাইল কার্ড + লেভেল/XP",
+      "› <code>/top</code> · <code>/leaderboard</code> — সবচেয়ে বেশি মেসেজদাতার লিস্ট",
       "› কারও মেসেজে <code>+</code> বা <code>thanks</code> রিপ্লাই দিলে Karma +1",
       "› <code>/panel</code> · <code>/dashboard</code> — সেটিংস ও Mini App"
     ].join("\n")
   },
   utils: {
-    title: "Utils, AFK & Backup",
+    title: "Utils, AFK, Language & Backup",
     body: [
-      "› <code>/afk [reason]</code> — ব্যস্ত থাকা জানাও",
-      "› <code>/id</code> · <code>/info</code> · <code>/chatinfo</code> · <code>/ping</code>",
-      "› <code>/export</code> — গ্রুপের সব সেটিংস JSON ব্যাকআপ",
-      "› <code>/dice</code> · <code>/dart</code> · <code>/basketball</code> · <code>/football</code> · <code>/slot</code>"
+      "› <code>/lang</code> · <code>/setlang bn|en</code> — বাংলা বা ইংরেজি সেট করো",
+      "› <code>/afk [reason]</code> · <code>/id</code> · <code>/info</code> · <code>/chatinfo</code> · <code>/ping</code>",
+      "› <code>/export</code> · <code>/dice</code> · <code>/dart</code> · <code>/basketball</code> · <code>/football</code> · <code>/slot</code>"
     ].join("\n")
   },
   fun: {
@@ -441,23 +703,21 @@ function buildHomePayload(botUsername, origin) {
     "স্বাগতম <b>" + BOT_NAME + "</b>-এ — দ্রুত, ক্লিন ও ফানি ফুল গ্রুপ ম্যানেজমেন্ট বট!",
     "├ অটো-মডারেশন, ব্যান, মিউট, কিক ও ওয়ার্ন",
     "├ স্মার্ট লক, ব্লকলিস্ট, অ্যান্টি-ফ্লাড ও নাইট মোড",
-    "├ ওয়েলকাম, ক্যাপচা, ফিল্টার, নোটস ও ফেডারেশন",
+    "├ ডার্ক-গোল্ড প্রোফাইল কার্ড, রিয়েল-টাইম লিডারবোর্ড ও বাংলা/ইংরেজি ভাষা",
     "└ লাইভ Mini App ড্যাশবোর্ড ও কাস্টম ফানি রিপ্লাই"
   ].join("\n");
 
-  const kb = {
-    inline_keyboard: [
-      [{ text: "+ Add to Group", url: "https://t.me/" + botUsername + "?startgroup=true", style: "primary" }],
-      [
-        { text: "Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success" },
-        { text: "Commands", callback_data: "mod:menu", style: "primary" }
-      ]
-    ]
-  };
-
   return {
     text: formatQuote(BOT_NAME + " — Smart Group Security", body, "Cloudflare 24/7 · Tap below to start"),
-    reply_markup: kb
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "+ Add to Group", url: "https://t.me/" + botUsername + "?startgroup=true", style: "primary" }],
+        [
+          { text: "Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success" },
+          { text: "Commands", callback_data: "mod:menu", style: "primary" }
+        ]
+      ]
+    }
   };
 }
 
@@ -465,6 +725,7 @@ function buildGroupPanelKeyboard(cfg, origin) {
   const onOff = (val) => (val ? "ON ✅" : "OFF ❌");
   const st = (val) => (val ? "success" : "danger");
   const cid = cfg.id;
+  const langLabel = getLang(cfg) === "en" ? "🌐 Lang: English" : "🌐 ভাষা: বাংলা";
   return {
     inline_keyboard: [
       [
@@ -483,7 +744,8 @@ function buildGroupPanelKeyboard(cfg, origin) {
         { text: "Anti-Raid: " + onOff(cfg.antiraid), callback_data: "cfg:" + cid + ":antiraid", style: st(cfg.antiraid) },
         { text: "Night Mode: " + onOff(cfg.nightMode.enabled), callback_data: "cfg:" + cid + ":nightmode", style: st(cfg.nightMode.enabled) }
       ],
-      [{ text: "🎛️ Open Full Mini App", url: origin + "/dashboard", style: "primary" }],
+      [{ text: langLabel, callback_data: "cfg:" + cid + ":lang", style: "primary" }],
+      [{ text: "🎛️ Open Full Mini App", url: origin + "/dashboard", style: "success" }],
       [{ text: "Close", callback_data: "mod:close", style: "danger" }]
     ]
   };
@@ -499,9 +761,13 @@ async function handleUpdate(update, env, ctx, origin) {
   const isGroup = msg.chat.type === "group" || msg.chat.type === "supergroup";
   const text = (msg.text || msg.caption || "").trim();
 
+  // Count EVERY group message immediately for accurate Profile Card & Leaderboard!
   if (isGroup && msg.from && !msg.from.is_bot) {
-    await handleGroupPassiveChecks(msg, env, ctx);
+    const cfgStat = await getGroup(env, msg.chat.id, msg.chat.title);
+    await recordMessageStat(env, cfgStat, msg.chat.id, msg.from);
+    await handleGroupPassiveChecks(msg, env, ctx, cfgStat);
   }
+
   if (text.startsWith("/") || text.startsWith("#") || text.toLowerCase().includes("@admin")) {
     return handleCommandOrTrigger(msg, env, ctx, origin);
   }
@@ -513,42 +779,31 @@ async function handleUpdate(update, env, ctx, origin) {
 async function handleServiceMessage(msg, env, ctx) {
   const chatId = msg.chat.id;
   const cfg = await getGroup(env, chatId, msg.chat.title);
-
-  if (cfg.cleanService) {
-    await tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id });
-  }
+  if (cfg.cleanService) await tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id });
 
   if (msg.new_chat_members) {
     for (const member of msg.new_chat_members) {
       if (member.is_bot) {
         if (cfg.locks.bots) {
           const adderStatus = await getMemberStatus(env, chatId, msg.from.id);
-          if (!isAdminStatus(adderStatus)) {
-            await tg(env, "banChatMember", { chat_id: chatId, user_id: member.id });
-          }
+          if (!isAdminStatus(adderStatus)) await tg(env, "banChatMember", { chat_id: chatId, user_id: member.id });
         }
         continue;
       }
-
       if (cfg.fedId) {
         const fed = await env.BOT_KV.get("fed:" + cfg.fedId, "json");
         if (fed && fed.banned && fed.banned[member.id]) {
           await tg(env, "banChatMember", { chat_id: chatId, user_id: member.id });
-          await sendQuotedReply(env, chatId, null, "🌐 Federation Ban",
-            userMention(member) + " — এই ইউজার ফেডারেশন (<b>" + escHtml(fed.name) + "</b>) থেকে গ্লোবালি ব্যানড! সাথে সাথে বের করে দেওয়া হলো।");
+          await sendQuotedReply(env, chatId, null, "🌐 Federation Ban", userMention(member) + " — গ্লোবালি ব্যানড (<b>" + escHtml(fed.name) + "</b>)!");
           continue;
         }
       }
-
       if (cfg.antiraid) {
         await tg(env, "banChatMember", { chat_id: chatId, user_id: member.id, until_date: Math.floor(Date.now() / 1000) + 3600 });
         continue;
       }
-
       if (cfg.captcha.enabled) {
-        await tg(env, "restrictChatMember", {
-          chat_id: chatId, user_id: member.id, permissions: { can_send_messages: false }
-        });
+        await tg(env, "restrictChatMember", { chat_id: chatId, user_id: member.id, permissions: { can_send_messages: false } });
         let promptText = getFunny(cfg, "captcha_ask");
         let buttons = [];
         if (cfg.captcha.mode === "math") {
@@ -556,41 +811,34 @@ async function handleServiceMessage(msg, env, ctx) {
           const b = Math.floor(Math.random() * 9) + 1;
           const ans = a + b;
           const opts = [ans, ans + 1, Math.max(1, ans - 2)].sort(() => Math.random() - 0.5);
-          promptText += "\n\n🧮 হিসাব করো: <b>" + a + " + " + b + " = ?</b>";
+          promptText += "\n\n🧮 <b>" + a + " + " + b + " = ?</b>";
           buttons = [opts.map((v) => ({ text: String(v), callback_data: "cap:" + member.id + ":" + (v === ans ? "ok" : "no"), style: "primary" }))];
         } else if (cfg.captcha.mode === "emoji") {
           const emojis = ["🍎", "🚗", "🐶", "⚽"];
           const target = pickRandom(emojis);
-          promptText += "\n\n🎯 নিচের কোনটি " + target + " — চাপ দাও:";
+          promptText += "\n\n🎯 Tap " + target + ":";
           buttons = [emojis.map((e) => ({ text: e, callback_data: "cap:" + member.id + ":" + (e === target ? "ok" : "no"), style: "primary" }))];
         } else {
-          buttons = [[{ text: "✅ আমি মানুষ (Verify)", callback_data: "cap:" + member.id + ":ok", style: "success" }]];
+          buttons = [[{ text: "✅ Verify Human", callback_data: "cap:" + member.id + ":ok", style: "success" }]];
         }
-        const sent = await sendQuotedReply(env, chatId, null, "🛡️ হিউম্যান ভেরিফিকেশন",
+        const sent = await sendQuotedReply(env, chatId, null, "🛡️ Captcha Verification",
           userMention(member) + " — " + promptText, { reply_markup: { inline_keyboard: buttons } });
         if (sent.ok && sent.result?.message_id) deleteLater(env, ctx, chatId, sent.result.message_id, 25);
         continue;
       }
-
       if (cfg.welcome.enabled) {
-        if (cfg.welcome.cleanLast && cfg.welcome.lastMsgId) {
-          await tg(env, "deleteMessage", { chat_id: chatId, message_id: cfg.welcome.lastMsgId });
-        }
-        const welcomeBody = fillVars(cfg.welcome.text || DEFAULT_FUNNY.welcome, {
+        if (cfg.welcome.cleanLast && cfg.welcome.lastMsgId) await tg(env, "deleteMessage", { chat_id: chatId, message_id: cfg.welcome.lastMsgId });
+        const welcomeBody = fillVars(cfg.welcome.text || getFunny(cfg, "welcome"), {
           mention: userMention(member),
-          name: escHtml(member.first_name || "বন্ধু"),
+          name: escHtml(member.first_name || "Friend"),
           group: escHtml(msg.chat.title || "Group")
         });
-        const formatted = formatQuote("🎉 স্বাগতম — " + escHtml(msg.chat.title || "Group"), welcomeBody);
+        const formatted = formatQuote("🎉 Welcome — " + escHtml(msg.chat.title || "Group"), welcomeBody);
         const reply_markup = cfg.welcome.buttons?.length ? { inline_keyboard: cfg.welcome.buttons } : undefined;
         let sent;
-        if (cfg.welcome.media && cfg.welcome.mediaType === "photo") {
-          sent = await tg(env, "sendPhoto", { chat_id: chatId, photo: cfg.welcome.media, caption: formatted, parse_mode: "HTML", reply_markup });
-        } else if (cfg.welcome.media && cfg.welcome.mediaType === "video") {
-          sent = await tg(env, "sendVideo", { chat_id: chatId, video: cfg.welcome.media, caption: formatted, parse_mode: "HTML", reply_markup });
-        } else {
-          sent = await tg(env, "sendMessage", { chat_id: chatId, text: formatted, parse_mode: "HTML", reply_markup });
-        }
+        if (cfg.welcome.media && cfg.welcome.mediaType === "photo") sent = await tg(env, "sendPhoto", { chat_id: chatId, photo: cfg.welcome.media, caption: formatted, parse_mode: "HTML", reply_markup });
+        else if (cfg.welcome.media && cfg.welcome.mediaType === "video") sent = await tg(env, "sendVideo", { chat_id: chatId, video: cfg.welcome.media, caption: formatted, parse_mode: "HTML", reply_markup });
+        else sent = await tg(env, "sendMessage", { chat_id: chatId, text: formatted, parse_mode: "HTML", reply_markup });
         if (sent?.ok && sent.result?.message_id) {
           cfg.welcome.lastMsgId = sent.result.message_id;
           await saveGroup(env, chatId, cfg);
@@ -601,17 +849,17 @@ async function handleServiceMessage(msg, env, ctx) {
   }
 
   if (msg.left_chat_member && !msg.left_chat_member.is_bot && cfg.goodbye.enabled) {
-    const byeBody = fillVars(cfg.goodbye.text || DEFAULT_FUNNY.goodbye, {
+    const byeBody = fillVars(cfg.goodbye.text || getFunny(cfg, "goodbye"), {
       mention: userMention(msg.left_chat_member),
-      name: escHtml(msg.left_chat_member.first_name || "বন্ধু"),
+      name: escHtml(msg.left_chat_member.first_name || "Friend"),
       group: escHtml(msg.chat.title || "Group")
     });
-    const sent = await sendQuotedReply(env, chatId, null, "👋 বিদায়!", byeBody);
+    const sent = await sendQuotedReply(env, chatId, null, "👋 Goodbye!", byeBody);
     if (sent.ok && cfg.goodbye.autoDelete > 0) deleteLater(env, ctx, chatId, sent.result.message_id, cfg.goodbye.autoDelete);
   }
 }
 
-async function handleGroupPassiveChecks(msg, env, ctx) {
+async function handleGroupPassiveChecks(msg, env, ctx, cfg) {
   const chatId = msg.chat.id;
   const userId = msg.from.id;
   const text = (msg.text || "").trim();
@@ -620,25 +868,21 @@ async function handleGroupPassiveChecks(msg, env, ctx) {
   const senderAfk = await env.BOT_KV.get(afkKey, "json");
   if (senderAfk && !text.startsWith("/afk")) {
     await env.BOT_KV.delete(afkKey);
-    const cfg = await getGroup(env, chatId, msg.chat.title);
-    await sendQuotedReply(env, chatId, msg.message_id, "☀️ AFK শেষ!", getFunny(cfg, "afk_back", { mention: userMention(msg.from) }));
+    await sendQuotedReply(env, chatId, msg.message_id, "☀️ AFK Off!", getFunny(cfg, "afk_back", { mention: userMention(msg.from) }));
   }
 
   if (msg.reply_to_message?.from && msg.reply_to_message.from.id !== userId) {
     const targetAfk = await env.BOT_KV.get("afk:" + msg.reply_to_message.from.id, "json");
     if (targetAfk) {
-      const cfg = await getGroup(env, chatId, msg.chat.title);
-      await sendQuotedReply(env, chatId, msg.message_id, "💤 ইউজার ব্যস্ত (AFK)",
-        getFunny(cfg, "afk_mention", { target: userMention(msg.reply_to_message.from), reason: escHtml(targetAfk.reason || "বলে যায়নি") }));
+      await sendQuotedReply(env, chatId, msg.message_id, "💤 AFK",
+        getFunny(cfg, "afk_mention", { target: userMention(msg.reply_to_message.from), reason: escHtml(targetAfk.reason || "-") }));
     }
-
     if (/^(\+|thanks|thank you|thx|ধন্যবাদ|ধন্যবাদ ভাই|❤️|🔥)$/i.test(text) && !msg.reply_to_message.from.is_bot) {
-      const cfg = await getGroup(env, chatId, msg.chat.title);
       const tid = String(msg.reply_to_message.from.id);
       cfg.karma[tid] = (cfg.karma[tid] || 0) + 1;
       await saveGroup(env, chatId, cfg);
       await sendQuotedReply(env, chatId, msg.message_id, "⭐ Karma +1",
-        userMention(msg.reply_to_message.from) + " — তোমার Karma এখন <b>" + cfg.karma[tid] + "</b>! (দিয়েছে: " + userMention(msg.from) + ")");
+        userMention(msg.reply_to_message.from) + " — Karma: <b>" + cfg.karma[tid] + "</b> (+1 by " + userMention(msg.from) + ")");
     }
   }
 }
@@ -647,13 +891,6 @@ async function handleGroupMessageGuards(msg, env, ctx) {
   const chatId = msg.chat.id;
   const userId = msg.from.id;
   const cfg = await getGroup(env, chatId, msg.chat.title);
-
-  const uid = String(userId);
-  const uname = msg.from.first_name || "User";
-  if (!cfg.stats[uid]) cfg.stats[uid] = { n: uname, c: 0 };
-  cfg.stats[uid].c += 1;
-  cfg.stats[uid].n = uname;
-  if (cfg.stats[uid].c % 5 === 1) ctx.waitUntil(saveGroup(env, chatId, cfg));
 
   const status = await getMemberStatus(env, chatId, userId);
   const isExempt = isAdminStatus(status) || cfg.approved.includes(userId);
@@ -665,7 +902,7 @@ async function handleGroupMessageGuards(msg, env, ctx) {
       const inNight = start < end ? (bdHour >= start && bdHour < end) : (bdHour >= start || bdHour < end);
       if (inNight) {
         await tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id });
-        const sent = await sendQuotedReply(env, chatId, null, "🌙 নাইট মোড চালু", userMention(msg.from) + " — " + getFunny(cfg, "nightmode"));
+        const sent = await sendQuotedReply(env, chatId, null, "🌙 Night Mode", userMention(msg.from) + " — " + getFunny(cfg, "nightmode"));
         if (sent.ok) deleteLater(env, ctx, chatId, sent.result.message_id, 10);
         return;
       }
@@ -677,9 +914,9 @@ async function handleGroupMessageGuards(msg, env, ctx) {
       if (!subStatus || subStatus === "left" || subStatus === "kicked") {
         await tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id });
         const chName = cfg.fsub.replace(/^@/, "");
-        const sent = await sendQuotedReply(env, chatId, null, "📢 চ্যানেল জয়েন বাধ্যতামূলক",
+        const sent = await sendQuotedReply(env, chatId, null, "📢 Force Subscribe",
           userMention(msg.from) + " — " + getFunny(cfg, "fsub"), {
-            reply_markup: { inline_keyboard: [[{ text: "📢 চ্যানেলে জয়েন করো", url: "https://t.me/" + chName, style: "primary" }]] }
+            reply_markup: { inline_keyboard: [[{ text: "📢 Join Channel", url: "https://t.me/" + chName, style: "primary" }]] }
           });
         if (sent.ok) deleteLater(env, ctx, chatId, sent.result.message_id, 15);
         return;
@@ -691,22 +928,22 @@ async function handleGroupMessageGuards(msg, env, ctx) {
       (msg.entities || []).some((e) => e.type === "url" || e.type === "text_link");
 
     let violatedLock = null;
-    if (cfg.locks.all) violatedLock = "সব মেসেজ";
+    if (cfg.locks.all) violatedLock = "all messages";
     else if (cfg.locks.links && hasLink) violatedLock = "links";
-    else if (cfg.locks.forward && (msg.forward_origin || msg.forward_from || msg.forward_from_chat)) violatedLock = "ফরোয়ার্ড মেসেজ";
-    else if (cfg.locks.photo && msg.photo) violatedLock = "ছবি";
-    else if (cfg.locks.video && msg.video) violatedLock = "ভিডিও";
-    else if (cfg.locks.sticker && msg.sticker) violatedLock = "স্টিকার";
-    else if (cfg.locks.gif && msg.animation) violatedLock = "GIF";
-    else if (cfg.locks.voice && msg.voice) violatedLock = "ভয়েস";
-    else if (cfg.locks.audio && msg.audio) violatedLock = "অডিও";
-    else if (cfg.locks.document && msg.document) violatedLock = "ফাইল/ডকুমেন্ট";
-    else if (cfg.locks.poll && msg.poll) violatedLock = "পোল";
+    else if (cfg.locks.forward && (msg.forward_origin || msg.forward_from || msg.forward_from_chat)) violatedLock = "forwards";
+    else if (cfg.locks.photo && msg.photo) violatedLock = "photos";
+    else if (cfg.locks.video && msg.video) violatedLock = "videos";
+    else if (cfg.locks.sticker && msg.sticker) violatedLock = "stickers";
+    else if (cfg.locks.gif && msg.animation) violatedLock = "GIFs";
+    else if (cfg.locks.voice && msg.voice) violatedLock = "voice notes";
+    else if (cfg.locks.audio && msg.audio) violatedLock = "audio";
+    else if (cfg.locks.document && msg.document) violatedLock = "documents";
+    else if (cfg.locks.poll && msg.poll) violatedLock = "polls";
 
     if (violatedLock) {
       await tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id });
       const body = violatedLock === "links" ? getFunny(cfg, "lock_links") : getFunny(cfg, "lock_generic", { type: violatedLock });
-      const sent = await sendQuotedReply(env, chatId, null, "🔒 লক অ্যাক্টিভ!", userMention(msg.from) + " — " + body);
+      const sent = await sendQuotedReply(env, chatId, null, "🔒 Lock Active!", userMention(msg.from) + " — " + body);
       if (sent.ok) deleteLater(env, ctx, chatId, sent.result.message_id, 10);
       return;
     }
@@ -715,7 +952,7 @@ async function handleGroupMessageGuards(msg, env, ctx) {
       const lower = text.toLowerCase();
       if (cfg.blacklist.some((w) => lower.includes(w.toLowerCase()))) {
         await tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id });
-        const sent = await sendQuotedReply(env, chatId, null, "🧼 নিষিদ্ধ শব্দ!", userMention(msg.from) + " — " + getFunny(cfg, "blacklist"));
+        const sent = await sendQuotedReply(env, chatId, null, "🧼 Blocked Word!", userMention(msg.from) + " — " + getFunny(cfg, "blacklist"));
         if (sent.ok) deleteLater(env, ctx, chatId, sent.result.message_id, 10);
         return;
       }
@@ -738,8 +975,7 @@ async function handleGroupMessageGuards(msg, env, ctx) {
             until_date: Math.floor(Date.now() / 1000) + 300
           });
         }
-        await sendQuotedReply(env, chatId, msg.message_id, "🌊 অ্যান্টি-ফ্লাড অ্যাকশন!",
-          userMention(msg.from) + " — " + getFunny(cfg, "flood", { action: mode.toUpperCase() }));
+        await sendQuotedReply(env, chatId, msg.message_id, "🌊 Anti-Flood!", userMention(msg.from) + " — " + getFunny(cfg, "flood", { action: mode.toUpperCase() }));
         return;
       }
     }
@@ -769,7 +1005,7 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
     const cfg = await getGroup(env, chatId, msg.chat.title);
     if (cfg.notes[noteName]) {
       const { text: clean, rows } = parseButtons(cfg.notes[noteName]);
-      return sendQuotedReply(env, chatId, msg.message_id, "📝 নোট: #" + escHtml(noteName),
+      return sendQuotedReply(env, chatId, msg.message_id, "📝 Note: #" + escHtml(noteName),
         userMention(msg.from) + " — " + escHtml(clean),
         rows.length ? { reply_markup: { inline_keyboard: rows } } : {});
     }
@@ -778,8 +1014,8 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
 
   if (raw.toLowerCase().includes("@admin") && isGroup) {
     const cfg = await getGroup(env, chatId, msg.chat.title);
-    await logAction(env, cfg, "🚨 রিপোর্ট করেছে: " + userMention(msg.from));
-    return sendQuotedReply(env, chatId, msg.message_id, "🚨 অ্যাডমিন অ্যালার্ট!", userMention(msg.from) + " — " + getFunny(cfg, "report"));
+    await logAction(env, cfg, "🚨 Report by: " + userMention(msg.from));
+    return sendQuotedReply(env, chatId, msg.message_id, "🚨 Admin Alert!", userMention(msg.from) + " — " + getFunny(cfg, "report"));
   }
 
   const parts = raw.split(/\s+/);
@@ -795,235 +1031,216 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
     const home = buildHomePayload(botUsername, origin);
     return tg(env, "sendMessage", { chat_id: chatId, text: home.text, parse_mode: "HTML", reply_markup: home.reply_markup });
   }
-
   if (cmd === "help" || cmd === "guide") {
     return tg(env, "sendMessage", {
       chat_id: chatId,
       text: formatQuote(BOT_NAME + " — Command Center",
         "নিচের যেকোনো মডিউলে ট্যাপ করে কমান্ড লিস্ট দেখো।\nইন্টারঅ্যাক্টিভ সেটিংসের জন্য <code>/panel</code> অথবা Mini App-এর জন্য <code>/dashboard</code> ব্যবহার করো।",
         "13 Modules · Tap any category"),
-      parse_mode: "HTML",
-      reply_markup: buildModuleKeyboard("")
+      parse_mode: "HTML", reply_markup: buildModuleKeyboard("")
     });
   }
-
   if (cmd === "dashboard") {
     return sendQuotedReply(env, chatId, msg.message_id, "🎛️ " + BOT_NAME + " Dashboard",
-      userMention(msg.from) + " — নিচের বাটনে চাপ দিয়ে সরাসরি Mini App ড্যাশবোর্ড ওপেন করো!", {
+      userMention(msg.from) + " — নিচের বাটনে চাপ দিয়ে Mini App ওপেন করো!", {
         reply_markup: { inline_keyboard: [[{ text: "🎛️ Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success" }]] }
       });
   }
-
-  if (cmd === "ping") return sendQuotedReply(env, chatId, msg.message_id, "⚡ Pong!", userMention(msg.from) + " — <b>" + BOT_NAME + "</b> Cloudflare Edge-এ ২৪/৭ সুপারফাস্ট চলছে!");
-
+  if (cmd === "ping") return sendQuotedReply(env, chatId, msg.message_id, "⚡ Pong!", userMention(msg.from) + " — <b>" + BOT_NAME + "</b> 24/7 Live on Cloudflare Edge!");
   if (cmd === "id") {
     const target = msg.reply_to_message?.from || msg.from;
-    return sendQuotedReply(env, chatId, msg.message_id, "🆔 আইডি তথ্য",
-      "👤 ইউজার: " + userMention(target) + " (<code>" + target.id + "</code>)\n💬 চ্যাট আইডি: <code>" + chatId + "</code>");
+    return sendQuotedReply(env, chatId, msg.message_id, "🆔 ID Info", "👤 User: " + userMention(target) + " (<code>" + target.id + "</code>)\n💬 Chat ID: <code>" + chatId + "</code>");
   }
-
   if (cmd === "info") {
     const target = (await resolveTarget(env, msg, args[0])) || msg.from;
-    return sendQuotedReply(env, chatId, msg.message_id, "👤 ইউজার ইনফো",
-      "নাম: " + userMention(target) + "\nআইডি: <code>" + target.id + "</code>\nইউজারনেম: " + (target.username ? "@" + target.username : "নেই"));
+    return sendQuotedReply(env, chatId, msg.message_id, "👤 User Info", "Name: " + userMention(target) + "\nID: <code>" + target.id + "</code>\nUsername: " + (target.username ? "@" + target.username : "None"));
   }
-
   if (cmd === "afk") {
-    const reason = argText || "কোনো কারণ বলেনি";
+    const reason = argText || "Busy";
     await env.BOT_KV.put("afk:" + msg.from.id, JSON.stringify({ reason, at: Date.now() }), { expirationTtl: 86400 * 7 });
     const cfg = isGroup ? await getGroup(env, chatId, msg.chat.title) : defaultGroupConfig(chatId);
-    return sendQuotedReply(env, chatId, msg.message_id, "😴 AFK চালু", getFunny(cfg, "afk_set", { mention: userMention(msg.from), reason: escHtml(reason) }));
+    return sendQuotedReply(env, chatId, msg.message_id, "😴 AFK On", getFunny(cfg, "afk_set", { mention: userMention(msg.from), reason: escHtml(reason) }));
   }
 
   const diceMap = { dice: "🎲", dart: "🎯", basketball: "🏀", football: "⚽", slot: "🎰" };
-  if (diceMap[cmd]) {
-    return tg(env, "sendDice", { chat_id: chatId, emoji: diceMap[cmd], reply_parameters: { message_id: msg.message_id, allow_sending_without_reply: true } });
-  }
+  if (diceMap[cmd]) return tg(env, "sendDice", { chat_id: chatId, emoji: diceMap[cmd], reply_parameters: { message_id: msg.message_id, allow_sending_without_reply: true } });
 
   if (["roast", "compliment", "slap", "hug", "pat", "bonk"].includes(cmd)) {
     const target = msg.reply_to_message?.from || msg.from;
-    const mentionT = userMention(target);
-    const mentionS = userMention(msg.from);
+    const mT = userMention(target), mS = userMention(msg.from);
     let body = "";
-    if (cmd === "roast") body = mentionT + " — " + pickRandom(FUN_DATA.roasts);
-    else if (cmd === "compliment") body = mentionT + " — " + pickRandom(FUN_DATA.compliments);
-    else if (cmd === "slap") body = "👋 " + mentionS + " এক থাপ্পড় মেরে " + mentionT + "-কে চক্কর খাইয়ে দিল!";
-    else if (cmd === "hug") body = "🤗 " + mentionS + " ভালোবাসা দিয়ে " + mentionT + "-কে জড়িয়ে ধরল!";
-    else if (cmd === "pat") body = "🫳 " + mentionS + " আদর করে " + mentionT + "-এর মাথায় হাত বুলিয়ে দিল!";
-    else if (cmd === "bonk") body = "🏏 BONK! " + mentionS + " লাঠি দিয়ে " + mentionT + "-এর মাথায় টোকা মারল!";
+    if (cmd === "roast") body = mT + " — " + pickRandom(FUN_DATA.roasts);
+    else if (cmd === "compliment") body = mT + " — " + pickRandom(FUN_DATA.compliments);
+    else if (cmd === "slap") body = "👋 " + mS + " slapped " + mT + "!";
+    else if (cmd === "hug") body = "🤗 " + mS + " hugged " + mT + "!";
+    else if (cmd === "pat") body = "🫳 " + mS + " patted " + mT + "!";
+    else if (cmd === "bonk") body = "🏏 BONK! " + mS + " bonked " + mT + "!";
     return sendQuotedReply(env, chatId, msg.message_id, "🎭 " + cmd.toUpperCase(), body);
   }
-
   if (cmd === "truth") return sendQuotedReply(env, chatId, msg.message_id, "🎯 Truth", userMention(msg.from) + " — " + pickRandom(FUN_DATA.truths));
   if (cmd === "dare") return sendQuotedReply(env, chatId, msg.message_id, "🔥 Dare", userMention(msg.from) + " — " + pickRandom(FUN_DATA.dares));
   if (cmd === "wyr") return sendQuotedReply(env, chatId, msg.message_id, "🤔 Would You Rather", userMention(msg.from) + " — " + pickRandom(FUN_DATA.wyr));
-  if (cmd === "joke") return sendQuotedReply(env, chatId, msg.message_id, "😂 জোকস", userMention(msg.from) + " — " + pickRandom(FUN_DATA.jokes));
-  if (cmd === "fact") return sendQuotedReply(env, chatId, msg.message_id, "💡 অজানা তথ্য", userMention(msg.from) + " — " + pickRandom(FUN_DATA.facts));
+  if (cmd === "joke") return sendQuotedReply(env, chatId, msg.message_id, "😂 Joke", userMention(msg.from) + " — " + pickRandom(FUN_DATA.jokes));
+  if (cmd === "fact") return sendQuotedReply(env, chatId, msg.message_id, "💡 Fact", userMention(msg.from) + " — " + pickRandom(FUN_DATA.facts));
   if (cmd === "8ball") return sendQuotedReply(env, chatId, msg.message_id, "🔮 Magic 8-Ball", userMention(msg.from) + " — " + pickRandom(FUN_DATA.eightball));
-  if (cmd === "coin") return sendQuotedReply(env, chatId, msg.message_id, "🪙 কয়েন টস", userMention(msg.from) + " — ফলাফল: <b>" + (Math.random() < 0.5 ? "হেড (Heads)" : "টেল (Tails)") + "</b>!");
+  if (cmd === "coin") return sendQuotedReply(env, chatId, msg.message_id, "🪙 Coin Flip", userMention(msg.from) + " — Result: <b>" + (Math.random() < 0.5 ? "Heads" : "Tails") + "</b>!");
   if (cmd === "choose") {
     const opts = argText.split(/[,|]/).map((s) => s.trim()).filter(Boolean);
-    if (opts.length < 2) return sendQuotedReply(env, chatId, msg.message_id, "🎲 Choose", userMention(msg.from) + " — এভাবে লেখো: <code>/choose বিরিয়ানি, পিৎজা</code>");
-    return sendQuotedReply(env, chatId, msg.message_id, "🎲 আমার পছন্দ", userMention(msg.from) + " — আমি বেছে নিলাম: <b>" + escHtml(pickRandom(opts)) + "</b>!");
+    if (opts.length < 2) return sendQuotedReply(env, chatId, msg.message_id, "🎲 Choose", "Usage: <code>/choose Biryani, Pizza</code>");
+    return sendQuotedReply(env, chatId, msg.message_id, "🎲 I Choose", userMention(msg.from) + " — <b>" + escHtml(pickRandom(opts)) + "</b>!");
   }
   if (["iq", "aura", "rate"].includes(cmd)) {
     const target = msg.reply_to_message?.from || msg.from;
     const score = cmd === "iq" ? Math.floor(Math.random() * 140) + 40 : Math.floor(Math.random() * 101);
-    const label = cmd === "iq" ? "🧠 IQ স্কোর: <b>" + score + "</b>" : cmd === "aura" ? "✨ Aura লেভেল: <b>+" + (score * 100) + "</b>" : "⭐ রেটিং: <b>" + score + "/100</b>";
+    const label = cmd === "iq" ? "🧠 IQ: <b>" + score + "</b>" : cmd === "aura" ? "✨ Aura: <b>+" + (score * 100) + "</b>" : "⭐ Rating: <b>" + score + "/100</b>";
     return sendQuotedReply(env, chatId, msg.message_id, "📊 " + cmd.toUpperCase(), userMention(target) + " — " + label);
   }
   if (cmd === "ship") {
     const target = msg.reply_to_message?.from;
     const pct = Math.floor(Math.random() * 101);
-    const pair = target ? userMention(msg.from) + " ❤️ " + userMention(target) : userMention(msg.from) + " ❤️ নিজেকেই";
-    return sendQuotedReply(env, chatId, msg.message_id, "💘 Love Meter", pair + "\nম্যাচিং: <b>" + pct + "%</b>!");
+    return sendQuotedReply(env, chatId, msg.message_id, "💘 Love Meter", (target ? userMention(msg.from) + " ❤️ " + userMention(target) : userMention(msg.from)) + "\nMatch: <b>" + pct + "%</b>!");
   }
 
   if (cmd === "botstats" && env.OWNER_ID && String(msg.from.id) === String(env.OWNER_ID)) {
     const groups = (await env.BOT_KV.get("meta:groups", "json")) || {};
-    return sendQuotedReply(env, chatId, msg.message_id, "📊 বট স্ট্যাটাস (Owner)", userMention(msg.from) + " — মোট অ্যাক্টিভ গ্রুপ: <b>" + Object.keys(groups).length + "টি</b>");
+    return sendQuotedReply(env, chatId, msg.message_id, "📊 Bot Stats", "Active Groups: <b>" + Object.keys(groups).length + "</b>");
   }
-
   if (cmd === "broadcast" && env.OWNER_ID && String(msg.from.id) === String(env.OWNER_ID)) {
-    if (!argText) return sendQuotedReply(env, chatId, msg.message_id, "📢 Broadcast", "মেসেজ লেখো: <code>/broadcast তোমার নোটিশ</code>");
+    if (!argText) return sendQuotedReply(env, chatId, msg.message_id, "📢 Broadcast", "Usage: <code>/broadcast message</code>");
     const groups = (await env.BOT_KV.get("meta:groups", "json")) || {};
     let ok = 0;
     for (const gid of Object.keys(groups)) {
-      const r = await tg(env, "sendMessage", { chat_id: Number(gid), text: formatQuote("📢 " + BOT_NAME + " নোটিশ", escHtml(argText)), parse_mode: "HTML" });
+      const r = await tg(env, "sendMessage", { chat_id: Number(gid), text: formatQuote("📢 " + BOT_NAME + " Notice", escHtml(argText)), parse_mode: "HTML" });
       if (r.ok) ok++;
     }
-    return sendQuotedReply(env, chatId, msg.message_id, "✅ Broadcast সম্পন্ন", userMention(msg.from) + " — মোট <b>" + ok + "টি</b> গ্রুপে নোটিশ পাঠানো হয়েছে!");
+    return sendQuotedReply(env, chatId, msg.message_id, "✅ Broadcast Done", "Sent to <b>" + ok + "</b> groups!");
   }
 
   if (cmd === "connect" && !isGroup) {
-    if (!args[0]) return sendQuotedReply(env, chatId, msg.message_id, "🔗 Connect", "ব্যবহার: <code>/connect -100xxxxxxxxxx</code>");
+    if (!args[0]) return sendQuotedReply(env, chatId, msg.message_id, "🔗 Connect", "Usage: <code>/connect -100xxxxxxxxxx</code>");
     const gid = Number(args[0]);
     const st = await getMemberStatus(env, gid, msg.from.id);
-    if (!isAdminStatus(st)) return sendQuotedReply(env, chatId, msg.message_id, "❌ অনুমতি নেই", userMention(msg.from) + " — তুমি ওই গ্রুপের অ্যাডমিন নও!");
+    if (!isAdminStatus(st)) return sendQuotedReply(env, chatId, msg.message_id, "❌ Denied", "You are not an admin of that group!");
     await env.BOT_KV.put("conn:" + msg.from.id, String(gid));
     const gcfg = await getGroup(env, gid);
-    return sendQuotedReply(env, chatId, msg.message_id, "🔗 কানেক্টেড!", userMention(msg.from) + " — <b>" + escHtml(gcfg.title) + "</b> গ্রুপ কানেক্ট হয়েছে! এখন <code>/panel</code> দাও।");
+    return sendQuotedReply(env, chatId, msg.message_id, "🔗 Connected!", "Connected to <b>" + escHtml(gcfg.title) + "</b>! Now use <code>/panel</code>.");
   }
-
-  if (cmd === "disconnect" && !isGroup) {
-    await env.BOT_KV.delete("conn:" + msg.from.id);
-    return sendQuotedReply(env, chatId, msg.message_id, "🔌 ডিসকানেক্টেড", userMention(msg.from) + " — গ্রুপ কানেকশন বন্ধ করা হয়েছে।");
-  }
-
+  if (cmd === "disconnect" && !isGroup) { await env.BOT_KV.delete("conn:" + msg.from.id); return sendQuotedReply(env, chatId, msg.message_id, "🔌 Disconnected", "Group connection cleared."); }
   if (cmd === "mygroups") {
     const groups = (await env.BOT_KV.get("meta:groups", "json")) || {};
-    const list = Object.entries(groups).slice(0, 15).map(([id, name]) => "• <b>" + escHtml(name) + "</b> (<code>" + id + "</code>)").join("\n") || "কোনো গ্রুপ পাওয়া যায়নি।";
-    return sendQuotedReply(env, chatId, msg.message_id, "📋 রেজিস্টার্ড গ্রুপসমূহ", list);
+    const list = Object.entries(groups).slice(0, 15).map(([id, name]) => "• <b>" + escHtml(name) + "</b> (<code>" + id + "</code>)").join("\n") || "No groups yet.";
+    return sendQuotedReply(env, chatId, msg.message_id, "📋 Registered Groups", list);
   }
 
   let targetChatId = isGroup ? chatId : Number(await env.BOT_KV.get("conn:" + msg.from.id));
-  if (!targetChatId) {
-    return sendQuotedReply(env, chatId, msg.message_id, "ℹ️ গ্রুপ প্রয়োজন", userMention(msg.from) + " — এই কমান্ডটি গ্রুপে ব্যবহার করো, অথবা ইনবক্সে <code>/connect &lt;group_id&gt;</code> করো।");
-  }
+  if (!targetChatId) return sendQuotedReply(env, chatId, msg.message_id, "ℹ️ Group Required", "Use this inside a group or <code>/connect &lt;group_id&gt;</code> in DM.");
 
   const cfg = await getGroup(env, targetChatId, isGroup ? msg.chat.title : undefined);
   const senderStatus = await getMemberStatus(env, targetChatId, msg.from.id);
   const senderIsAdmin = isAdminStatus(senderStatus);
-
   if (isGroup && cfg.cleanCommand) ctx.waitUntil(tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id }));
 
-  if (cmd === "rules") {
-    const body = cfg.rules ? getFunny(cfg, "rules_head") + "\n\n" + escHtml(cfg.rules) : "এই গ্রুপে এখনো কোনো রুলস সেট করা হয়নি।";
-    return sendQuotedReply(env, chatId, msg.message_id, "📜 " + escHtml(cfg.title) + " — Rules", body);
+  // ── Profile Card & Leaderboard (New v2!) ──
+  if (cmd === "profile" || cmd === "karma") {
+    const target = msg.reply_to_message?.from || msg.from;
+    return sendProfileCard(env, origin, chatId, msg.message_id, cfg, target);
   }
 
+  if (["top", "leaderboard", "stats"].includes(cmd)) {
+    return tg(env, "sendMessage", {
+      chat_id: chatId,
+      text: buildLeaderboardContent(cfg),
+      parse_mode: "HTML",
+      reply_parameters: { message_id: msg.message_id, allow_sending_without_reply: true },
+      reply_markup: {
+        inline_keyboard: [[
+          { text: tUI(cfg, "btn_profile"), callback_data: "ui:prof:" + cfg.id + ":" + msg.from.id, style: "primary" },
+          { text: tUI(cfg, "btn_refresh"), callback_data: "ui:lb:" + cfg.id, style: "success" }
+        ]]
+      }
+    });
+  }
+
+  if (cmd === "rules") {
+    const body = cfg.rules ? getFunny(cfg, "rules_head") + "\n\n" + escHtml(cfg.rules) : "No rules set yet.";
+    return sendQuotedReply(env, chatId, msg.message_id, "📜 " + escHtml(cfg.title) + " — Rules", body);
+  }
   if (cmd === "adminlist" || cmd === "staff") {
     const res = await tg(env, "getChatAdministrators", { chat_id: targetChatId });
     if (!res.ok) return;
     const lines = res.result.map((a) => (a.status === "creator" ? "👑 " : "🛡️ ") + userMention(a.user) + (a.custom_title ? " (" + escHtml(a.custom_title) + ")" : ""));
-    return sendQuotedReply(env, chatId, msg.message_id, "👮 অ্যাডমিন লিস্ট (" + lines.length + ")", lines.join("\n"));
+    return sendQuotedReply(env, chatId, msg.message_id, "👮 Admins (" + lines.length + ")", lines.join("\n"));
   }
-
   if (cmd === "notes") {
     const keys = Object.keys(cfg.notes);
-    return sendQuotedReply(env, chatId, msg.message_id, "📝 সেভ করা নোটস", keys.length ? keys.map((k) => "• <code>#" + escHtml(k) + "</code>").join("\n") : "কোনো নোট সেভ করা নেই।");
+    return sendQuotedReply(env, chatId, msg.message_id, "📝 Notes", keys.length ? keys.map((k) => "• <code>#" + escHtml(k) + "</code>").join("\n") : "No notes saved.");
   }
-
   if (cmd === "get" && args[0]) {
     const k = args[0].toLowerCase();
-    if (!cfg.notes[k]) return sendQuotedReply(env, chatId, msg.message_id, "❌ পাওয়া যায়নি", userMention(msg.from) + " — <code>#" + escHtml(k) + "</code> নামে কোনো নোট নেই।");
+    if (!cfg.notes[k]) return sendQuotedReply(env, chatId, msg.message_id, "❌ Not Found", "No note named <code>#" + escHtml(k) + "</code>.");
     const { text: clean, rows } = parseButtons(cfg.notes[k]);
-    return sendQuotedReply(env, chatId, msg.message_id, "📝 নোট: #" + escHtml(k), escHtml(clean), rows.length ? { reply_markup: { inline_keyboard: rows } } : {});
+    return sendQuotedReply(env, chatId, msg.message_id, "📝 Note: #" + escHtml(k), escHtml(clean), rows.length ? { reply_markup: { inline_keyboard: rows } } : {});
   }
-
   if (cmd === "filters") {
     const keys = Object.keys(cfg.filters);
-    return sendQuotedReply(env, chatId, msg.message_id, "💬 অ্যাক্টিভ ফিল্টার", keys.length ? keys.map((k) => "• <code>" + escHtml(k) + "</code>").join("\n") : "কোনো ফিল্টার সেট করা নেই।");
+    return sendQuotedReply(env, chatId, msg.message_id, "💬 Filters", keys.length ? keys.map((k) => "• <code>" + escHtml(k) + "</code>").join("\n") : "No filters set.");
   }
-
   if (cmd === "report") {
-    await logAction(env, cfg, "🚨 রিপোর্ট: " + userMention(msg.from));
-    return sendQuotedReply(env, chatId, msg.message_id, "🚨 রিপোর্ট পাঠানো হয়েছে", userMention(msg.from) + " — " + getFunny(cfg, "report"));
+    await logAction(env, cfg, "🚨 Report by: " + userMention(msg.from));
+    return sendQuotedReply(env, chatId, msg.message_id, "🚨 Reported", userMention(msg.from) + " — " + getFunny(cfg, "report"));
   }
-
-  if (["top", "leaderboard", "stats"].includes(cmd)) {
-    const sorted = Object.entries(cfg.stats).sort((a, b) => b[1].c - a[1].c).slice(0, 10);
-    const lines = sorted.map(([id, d], i) => (i + 1) + '. <a href="tg://user?id=' + id + '">' + escHtml(d.n) + "</a> — <b>" + d.c + "</b> মেসেজ");
-    return sendQuotedReply(env, chatId, msg.message_id, "🏆 টপ অ্যাক্টিভ লিডারবোর্ড", lines.join("\n") || "এখনো কোনো ডাটা নেই।");
-  }
-
-  if (cmd === "profile" || cmd === "karma") {
-    const target = msg.reply_to_message?.from || msg.from;
-    const tid = String(target.id);
-    return sendQuotedReply(env, chatId, msg.message_id, "📊 প্রোফাইল কার্ড",
-      "👤 " + userMention(target) + "\n💬 মেসেজ: <b>" + (cfg.stats[tid]?.c || 0) + "</b>\n⭐ Karma: <b>" + (cfg.karma[tid] || 0) + "</b>\n⚠️ ওয়ার্ন: <b>" + (cfg.warns[tid] || 0) + "/" + cfg.warnLimit + "</b>");
-  }
-
   if (cmd === "warns") {
     const target = (await resolveTarget(env, msg, args[0])) || msg.from;
-    return sendQuotedReply(env, chatId, msg.message_id, "⚠️ ওয়ার্ন স্ট্যাটাস",
-      userMention(target) + " — মোট ওয়ার্ন: <b>" + (cfg.warns[String(target.id)] || 0) + "/" + cfg.warnLimit + "</b>");
+    return sendQuotedReply(env, chatId, msg.message_id, "⚠️ Warns", userMention(target) + " — <b>" + (cfg.warns[String(target.id)] || 0) + "/" + cfg.warnLimit + "</b>");
   }
-
   if (cmd === "kickme" && isGroup) {
-    if (senderIsAdmin) return sendQuotedReply(env, chatId, msg.message_id, "😂 বস!", userMention(msg.from) + " — তুমি অ্যাডমিন, তোমাকে কিক করা যাবে না!");
+    if (senderIsAdmin) return sendQuotedReply(env, chatId, msg.message_id, "😂 Boss!", userMention(msg.from) + " — Admins can't be kicked!");
     await tg(env, "banChatMember", { chat_id: chatId, user_id: msg.from.id });
     await tg(env, "unbanChatMember", { chat_id: chatId, user_id: msg.from.id });
-    return sendQuotedReply(env, chatId, msg.message_id, "🥾 নিজের ইচ্ছায় বিদায়!", userMention(msg.from) + " — নিজেই লাথি খেতে চাইলে, নাও বিদায়!");
+    return sendQuotedReply(env, chatId, msg.message_id, "🥾 Bye!", userMention(msg.from) + " — Kicked on request!");
   }
+  if (cmd === "chatinfo") return sendQuotedReply(env, chatId, msg.message_id, "ℹ️ Group Info", "Name: <b>" + escHtml(cfg.title) + "</b>\nID: <code>" + targetChatId + "</code>\nLang: <b>" + getLang(cfg).toUpperCase() + "</b>\nWarn Limit: <b>" + cfg.warnLimit + "</b> (" + cfg.warnMode + ")");
+  if (cmd === "locks") { const on = Object.entries(cfg.locks).filter(([, v]) => v).map(([k]) => "🔒 " + k); return sendQuotedReply(env, chatId, msg.message_id, "🔐 Active Locks", on.join("\n") || "All unlocked."); }
+  if (cmd === "locktypes") return sendQuotedReply(env, chatId, msg.message_id, "🔑 Lock Types", LOCK_TYPES.map((t) => "<code>" + t + "</code>").join(" · "));
+  if (cmd === "flood") return sendQuotedReply(env, chatId, msg.message_id, "🌊 Anti-Flood", "Limit: <b>" + (cfg.flood.limit || "OFF") + "</b> | Mode: <b>" + cfg.flood.mode + "</b>");
+  if (cmd === "approved") return sendQuotedReply(env, chatId, msg.message_id, "✅ Approved", cfg.approved.length ? cfg.approved.map((id) => "• <code>" + id + "</code>").join("\n") : "None.");
+  if (cmd === "blacklist") return sendQuotedReply(env, chatId, msg.message_id, "🧼 Blacklist", cfg.blacklist.length ? cfg.blacklist.map((w) => "• <code>" + escHtml(w) + "</code>").join("\n") : "Empty.");
 
-  if (cmd === "chatinfo") {
-    return sendQuotedReply(env, chatId, msg.message_id, "ℹ️ গ্রুপ ইনফো",
-      "নাম: <b>" + escHtml(cfg.title) + "</b>\nআইডি: <code>" + targetChatId + "</code>\nওয়ার্ন লিমিট: <b>" + cfg.warnLimit + "</b> (" + cfg.warnMode + ")\nফোর্স সাব: " + (cfg.fsub || "বন্ধ"));
-  }
+  if (!senderIsAdmin) return sendQuotedReply(env, chatId, msg.message_id, "🚫 No Permission!", userMention(msg.from) + " — " + getFunny(cfg, "not_admin"));
 
-  if (cmd === "locks") {
-    const on = Object.entries(cfg.locks).filter(([, v]) => v).map(([k]) => "🔒 " + k);
-    return sendQuotedReply(env, chatId, msg.message_id, "🔐 অ্যাক্টিভ লকসমূহ", on.join("\n") || "সবকিছু আনলক আছে।");
-  }
-
-  if (cmd === "locktypes") return sendQuotedReply(env, chatId, msg.message_id, "🔑 লক টাইপসমূহ", LOCK_TYPES.map((t) => "<code>" + t + "</code>").join(" · "));
-  if (cmd === "flood") return sendQuotedReply(env, chatId, msg.message_id, "🌊 অ্যান্টি-ফ্লাড", "লিমিট: <b>" + (cfg.flood.limit || "বন্ধ") + "</b> | শাস্তি: <b>" + cfg.flood.mode + "</b>");
-  if (cmd === "approved") return sendQuotedReply(env, chatId, msg.message_id, "✅ Approved", cfg.approved.length ? cfg.approved.map((id) => "• <code>" + id + "</code>").join("\n") : "কেউ হোয়াইটলিস্টে নেই।");
-  if (cmd === "blacklist") return sendQuotedReply(env, chatId, msg.message_id, "🧼 ব্লকলিস্ট", cfg.blacklist.length ? cfg.blacklist.map((w) => "• <code>" + escHtml(w) + "</code>").join("\n") : "কোনো নিষিদ্ধ শব্দ নেই।");
-
-  if (!senderIsAdmin) {
-    return sendQuotedReply(env, chatId, msg.message_id, "🚫 পারমিশন নেই!", userMention(msg.from) + " — " + getFunny(cfg, "not_admin"));
+  // ── Language Selector (/lang, /setlang, /langs) ──
+  if (cmd === "lang" || cmd === "setlang" || cmd === "langs") {
+    const choice = (args[0] || "").toLowerCase();
+    if (choice === "bn" || choice === "en") {
+      cfg.lang = choice;
+      await saveGroup(env, targetChatId, cfg);
+      return sendQuotedReply(env, chatId, msg.message_id, "🌐 Language", tUI(cfg, "lang_set"));
+    }
+    return sendQuotedReply(env, chatId, msg.message_id, "🌐 Language / ভাষা", tUI(cfg, "lang_pick"), {
+      reply_markup: {
+        inline_keyboard: [[
+          { text: "🇧🇩 বাংলা (BN)", callback_data: "lang:" + targetChatId + ":bn", style: getLang(cfg) === "bn" ? "success" : "primary" },
+          { text: "🇬🇧 English (EN)", callback_data: "lang:" + targetChatId + ":en", style: getLang(cfg) === "en" ? "success" : "primary" }
+        ]]
+      }
+    });
   }
 
   if (cmd === "panel") {
     return sendQuotedReply(env, chatId, msg.message_id, "⚙️ " + escHtml(cfg.title) + " — Settings Panel",
-      userMention(msg.from) + " — নিচের রঙিন বাটন চেপে এক ক্লিকেই গ্রুপের সব সেটিংস চালু/বন্ধ করো:", {
-        reply_markup: buildGroupPanelKeyboard(cfg, origin)
-      });
+      userMention(msg.from) + " — Tap buttons below to toggle settings:", { reply_markup: buildGroupPanelKeyboard(cfg, origin) });
   }
 
   const modCmds = ["ban", "dban", "sban", "tban", "unban", "mute", "dmute", "smute", "tmute", "unmute", "kick", "dkick", "skick", "softban", "warn", "dwarn", "swarn", "rmwarn", "unwarn", "resetwarn", "approve", "unapprove", "promote", "demote", "title"];
   if (modCmds.includes(cmd)) {
     const target = await resolveTarget(env, msg, args[0]);
-    if (!target) return sendQuotedReply(env, chatId, msg.message_id, "❓ কাকে ধরব?", userMention(msg.from) + " — কারও মেসেজে Reply দাও অথবা @username / আইডি লিখে কমান্ড দাও!");
-    if (target.id === msg.from.id) return sendQuotedReply(env, chatId, msg.message_id, "🤦‍♂️ নিজেকেই?", userMention(msg.from) + " — " + getFunny(cfg, "self_action"));
-    if (target.id === botId) return sendQuotedReply(env, chatId, msg.message_id, "😎 আমাকে ধরবে?", userMention(msg.from) + " — " + getFunny(cfg, "target_bot"));
+    if (!target) return sendQuotedReply(env, chatId, msg.message_id, "❓ Target?", userMention(msg.from) + " — Reply to a user or pass @username / ID!");
+    if (target.id === msg.from.id) return sendQuotedReply(env, chatId, msg.message_id, "🤦‍♂️ Yourself?", userMention(msg.from) + " — " + getFunny(cfg, "self_action"));
+    if (target.id === botId) return sendQuotedReply(env, chatId, msg.message_id, "😎 Me?", userMention(msg.from) + " — " + getFunny(cfg, "target_bot"));
 
     const targetStatus = await getMemberStatus(env, targetChatId, target.id);
     if (isAdminStatus(targetStatus) && !["unban", "unmute", "demote", "title"].includes(cmd)) {
-      return sendQuotedReply(env, chatId, msg.message_id, "😂 গদি উল্টানোর চেষ্টা ব্যর্থ!",
-        userMention(msg.from) + " — " + getFunny(cfg, "admin_vs_admin", { target: userMention(target) }));
+      return sendQuotedReply(env, chatId, msg.message_id, "😂 Nice Try!", userMention(msg.from) + " — " + getFunny(cfg, "admin_vs_admin", { target: userMention(target) }));
     }
 
     const replyTargetId = msg.reply_to_message?.message_id || msg.message_id;
@@ -1033,51 +1250,29 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
     if (["ban", "dban", "sban", "tban"].includes(cmd)) {
       const dur = cmd === "tban" ? parseDuration(args[msg.reply_to_message ? 0 : 1]) : null;
       await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id, ...(dur ? { until_date: Math.floor(Date.now() / 1000) + dur } : {}) });
-      await logAction(env, cfg, "🔨 ব্যান: " + userMention(target) + " | অ্যাডমিন: " + userMention(msg.from));
-      if (!isSilent) {
-        return sendQuotedReply(env, chatId, replyTargetId, "🔨 ব্যান করা হয়েছে!", userMention(target) + " — " + getFunny(cfg, "ban"), {
-          reply_markup: { inline_keyboard: [[{ text: "🕊️ Unban", callback_data: "act:unban:" + target.id, style: "success" }]] }
-        });
-      }
+      await logAction(env, cfg, "🔨 Ban: " + userMention(target) + " | By: " + userMention(msg.from));
+      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🔨 Banned!", userMention(target) + " — " + getFunny(cfg, "ban"), { reply_markup: { inline_keyboard: [[{ text: "🕊️ Unban", callback_data: "act:unban:" + target.id, style: "success" }]] } });
       return;
     }
-
-    if (cmd === "unban") {
-      await tg(env, "unbanChatMember", { chat_id: targetChatId, user_id: target.id, only_if_banned: true });
-      return sendQuotedReply(env, chatId, replyTargetId, "🕊️ আনব্যান!", userMention(target) + " — " + getFunny(cfg, "unban"));
-    }
-
+    if (cmd === "unban") { await tg(env, "unbanChatMember", { chat_id: targetChatId, user_id: target.id, only_if_banned: true }); return sendQuotedReply(env, chatId, replyTargetId, "🕊️ Unbanned!", userMention(target) + " — " + getFunny(cfg, "unban")); }
     if (["mute", "dmute", "smute", "tmute"].includes(cmd)) {
       const dur = cmd === "tmute" ? parseDuration(args[msg.reply_to_message ? 0 : 1]) : null;
-      await tg(env, "restrictChatMember", {
-        chat_id: targetChatId, user_id: target.id, permissions: { can_send_messages: false },
-        ...(dur ? { until_date: Math.floor(Date.now() / 1000) + dur } : {})
-      });
-      await logAction(env, cfg, "🤐 মিউট: " + userMention(target) + " | অ্যাডমিন: " + userMention(msg.from));
-      if (!isSilent) {
-        return sendQuotedReply(env, chatId, replyTargetId, "🤐 মিউট করা হয়েছে!", userMention(target) + " — " + getFunny(cfg, "mute"), {
-          reply_markup: { inline_keyboard: [[{ text: "🔊 Unmute", callback_data: "act:unmute:" + target.id, style: "success" }]] }
-        });
-      }
+      await tg(env, "restrictChatMember", { chat_id: targetChatId, user_id: target.id, permissions: { can_send_messages: false }, ...(dur ? { until_date: Math.floor(Date.now() / 1000) + dur } : {}) });
+      await logAction(env, cfg, "🤐 Mute: " + userMention(target) + " | By: " + userMention(msg.from));
+      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🤐 Muted!", userMention(target) + " — " + getFunny(cfg, "mute"), { reply_markup: { inline_keyboard: [[{ text: "🔊 Unmute", callback_data: "act:unmute:" + target.id, style: "success" }]] } });
       return;
     }
-
     if (cmd === "unmute") {
-      await tg(env, "restrictChatMember", {
-        chat_id: targetChatId, user_id: target.id,
-        permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true }
-      });
-      return sendQuotedReply(env, chatId, replyTargetId, "🔊 আনমিউট!", userMention(target) + " — " + getFunny(cfg, "unmute"));
+      await tg(env, "restrictChatMember", { chat_id: targetChatId, user_id: target.id, permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true } });
+      return sendQuotedReply(env, chatId, replyTargetId, "🔊 Unmuted!", userMention(target) + " — " + getFunny(cfg, "unmute"));
     }
-
     if (["kick", "dkick", "skick", "softban"].includes(cmd)) {
       await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id });
       await tg(env, "unbanChatMember", { chat_id: targetChatId, user_id: target.id });
-      await logAction(env, cfg, "🥾 কিক: " + userMention(target) + " | অ্যাডমিন: " + userMention(msg.from));
-      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🥾 কিক করা হয়েছে!", userMention(target) + " — " + getFunny(cfg, "kick"));
+      await logAction(env, cfg, "🥾 Kick: " + userMention(target) + " | By: " + userMention(msg.from));
+      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🥾 Kicked!", userMention(target) + " — " + getFunny(cfg, "kick"));
       return;
     }
-
     if (["warn", "dwarn", "swarn"].includes(cmd)) {
       const tid = String(target.id);
       cfg.warns[tid] = (cfg.warns[tid] || 0) + 1;
@@ -1086,65 +1281,29 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
         cfg.warns[tid] = 0;
         await saveGroup(env, targetChatId, cfg);
         if (cfg.warnMode === "mute") await tg(env, "restrictChatMember", { chat_id: targetChatId, user_id: target.id, permissions: { can_send_messages: false } });
-        else if (cfg.warnMode === "kick") {
-          await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id });
-          await tg(env, "unbanChatMember", { chat_id: targetChatId, user_id: target.id });
-        } else await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id });
-        await logAction(env, cfg, "🚨 ওয়ার্ন লিমিট (" + cfg.warnMode + "): " + userMention(target));
-        if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🚨 ওয়ার্ন লিমিট পূর্ণ!", userMention(target) + " — " + getFunny(cfg, "warn_limit", { count, limit: cfg.warnLimit, action: cfg.warnMode.toUpperCase() }));
+        else if (cfg.warnMode === "kick") { await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id }); await tg(env, "unbanChatMember", { chat_id: targetChatId, user_id: target.id }); }
+        else await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id });
+        if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🚨 Warn Limit!", userMention(target) + " — " + getFunny(cfg, "warn_limit", { count, limit: cfg.warnLimit, action: cfg.warnMode.toUpperCase() }));
         return;
       }
       await saveGroup(env, targetChatId, cfg);
-      if (!isSilent) {
-        return sendQuotedReply(env, chatId, replyTargetId, "⚠️ ওয়ার্ন (" + count + "/" + cfg.warnLimit + ")",
-          userMention(target) + " — " + getFunny(cfg, "warn", { count, limit: cfg.warnLimit }), {
-            reply_markup: { inline_keyboard: [[{ text: "♻️ ওয়ার্ন কমাও", callback_data: "act:rmwarn:" + target.id, style: "primary" }]] }
-          });
-      }
+      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "⚠️ Warn (" + count + "/" + cfg.warnLimit + ")", userMention(target) + " — " + getFunny(cfg, "warn", { count, limit: cfg.warnLimit }), { reply_markup: { inline_keyboard: [[{ text: "♻️ Remove Warn", callback_data: "act:rmwarn:" + target.id, style: "primary" }]] } });
       return;
     }
-
-    if (cmd === "rmwarn" || cmd === "unwarn") {
-      const tid = String(target.id);
-      cfg.warns[tid] = Math.max(0, (cfg.warns[tid] || 0) - 1);
-      await saveGroup(env, targetChatId, cfg);
-      return sendQuotedReply(env, chatId, replyTargetId, "♻️ ওয়ার্ন কমানো হয়েছে", userMention(target) + " — এখন ওয়ার্ন: <b>" + cfg.warns[tid] + "/" + cfg.warnLimit + "</b>");
-    }
-    if (cmd === "resetwarn") {
-      delete cfg.warns[String(target.id)];
-      await saveGroup(env, targetChatId, cfg);
-      return sendQuotedReply(env, chatId, replyTargetId, "✅ ওয়ার্ন রিসেট", userMention(target) + " — সব ওয়ার্ন মুছে দেওয়া হয়েছে!");
-    }
-    if (cmd === "approve") {
-      if (!cfg.approved.includes(target.id)) cfg.approved.push(target.id);
-      await saveGroup(env, targetChatId, cfg);
-      return sendQuotedReply(env, chatId, replyTargetId, "✅ Approved!", userMention(target) + " — এখন থেকে তোমার ওপর কোনো লক বা ফ্লাড কাজ করবে না!");
-    }
-    if (cmd === "unapprove") {
-      cfg.approved = cfg.approved.filter((id) => id !== target.id);
-      await saveGroup(env, targetChatId, cfg);
-      return sendQuotedReply(env, chatId, replyTargetId, "❌ Unapproved", userMention(target) + " — হোয়াইটলিস্ট থেকে সরানো হলো।");
-    }
-    if (cmd === "promote") {
-      await tg(env, "promoteChatMember", { chat_id: targetChatId, user_id: target.id, can_delete_messages: true, can_restrict_members: true, can_pin_messages: true, can_invite_users: true });
-      return sendQuotedReply(env, chatId, replyTargetId, "👑 নতুন অ্যাডমিন!", userMention(target) + " — অভিনন্দন বস! এখন থেকে তুমি এই গ্রুপের অ্যাডমিন!");
-    }
-    if (cmd === "demote") {
-      await tg(env, "promoteChatMember", { chat_id: targetChatId, user_id: target.id, can_delete_messages: false, can_restrict_members: false, can_pin_messages: false, can_invite_users: false });
-      return sendQuotedReply(env, chatId, replyTargetId, "📉 ডিমোট!", userMention(target) + " — অ্যাডমিন গদি থেকে নামিয়ে সাধারণ মেম্বার করা হলো!");
-    }
-    if (cmd === "title") {
-      const t = args.slice(msg.reply_to_message ? 0 : 1).join(" ");
-      await tg(env, "setChatAdministratorCustomTitle", { chat_id: targetChatId, user_id: target.id, custom_title: t.slice(0, 16) });
-      return sendQuotedReply(env, chatId, replyTargetId, "🏷️ টাইটেল সেট", userMention(target) + " — নতুন টাইটেল: <b>" + escHtml(t) + "</b>");
-    }
+    if (cmd === "rmwarn" || cmd === "unwarn") { const tid = String(target.id); cfg.warns[tid] = Math.max(0, (cfg.warns[tid] || 0) - 1); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, replyTargetId, "♻️ Warn Removed", userMention(target) + " — <b>" + cfg.warns[tid] + "/" + cfg.warnLimit + "</b>"); }
+    if (cmd === "resetwarn") { delete cfg.warns[String(target.id)]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, replyTargetId, "✅ Warns Cleared", userMention(target)); }
+    if (cmd === "approve") { if (!cfg.approved.includes(target.id)) cfg.approved.push(target.id); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, replyTargetId, "✅ Approved!", userMention(target)); }
+    if (cmd === "unapprove") { cfg.approved = cfg.approved.filter((id) => id !== target.id); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, replyTargetId, "❌ Unapproved", userMention(target)); }
+    if (cmd === "promote") { await tg(env, "promoteChatMember", { chat_id: targetChatId, user_id: target.id, can_delete_messages: true, can_restrict_members: true, can_pin_messages: true, can_invite_users: true }); return sendQuotedReply(env, chatId, replyTargetId, "👑 Promoted!", userMention(target)); }
+    if (cmd === "demote") { await tg(env, "promoteChatMember", { chat_id: targetChatId, user_id: target.id, can_delete_messages: false, can_restrict_members: false, can_pin_messages: false, can_invite_users: false }); return sendQuotedReply(env, chatId, replyTargetId, "📉 Demoted!", userMention(target)); }
+    if (cmd === "title") { const t = args.slice(msg.reply_to_message ? 0 : 1).join(" "); await tg(env, "setChatAdministratorCustomTitle", { chat_id: targetChatId, user_id: target.id, custom_title: t.slice(0, 16) }); return sendQuotedReply(env, chatId, replyTargetId, "🏷️ Title Set", userMention(target) + " — <b>" + escHtml(t) + "</b>"); }
   }
 
-  if (cmd === "resetallwarns") { cfg.warns = {}; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "✅ সব ওয়ার্ন রিসেট", userMention(msg.from) + " — সবার ওয়ার্ন ০ করা হয়েছে!"); }
-  if (cmd === "warnlimit" && args[0]) { cfg.warnLimit = Math.max(1, Math.min(20, parseInt(args[0], 10) || 3)); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "⚙️ ওয়ার্ন লিমিট", userMention(msg.from) + " — নতুন লিমিট: <b>" + cfg.warnLimit + "</b>"); }
-  if (cmd === "warnmode" && ["ban", "mute", "kick"].includes((args[0] || "").toLowerCase())) { cfg.warnMode = args[0].toLowerCase(); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "⚙️ ওয়ার্ন মোড", userMention(msg.from) + " — নতুন শাস্তি: <b>" + cfg.warnMode.toUpperCase() + "</b>"); }
+  if (cmd === "resetallwarns") { cfg.warns = {}; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "✅ All Warns Reset", userMention(msg.from)); }
+  if (cmd === "warnlimit" && args[0]) { cfg.warnLimit = Math.max(1, Math.min(20, parseInt(args[0], 10) || 3)); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "⚙️ Warn Limit", "Limit: <b>" + cfg.warnLimit + "</b>"); }
+  if (cmd === "warnmode" && ["ban", "mute", "kick"].includes((args[0] || "").toLowerCase())) { cfg.warnMode = args[0].toLowerCase(); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "⚙️ Warn Mode", "Mode: <b>" + cfg.warnMode.toUpperCase() + "</b>"); }
 
-  if (cmd === "welcome") { cfg.welcome.enabled = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🎉 Welcome", userMention(msg.from) + " — ওয়েলকাম <b>" + (cfg.welcome.enabled ? "চালু" : "বন্ধ") + "</b>।"); }
+  if (cmd === "welcome") { cfg.welcome.enabled = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🎉 Welcome", "Status: <b>" + (cfg.welcome.enabled ? "ON" : "OFF") + "</b>"); }
   if (cmd === "setwelcome") {
     const rawW = argText || msg.reply_to_message?.caption || msg.reply_to_message?.text || "";
     const { text: clean, rows } = parseButtons(rawW);
@@ -1154,105 +1313,101 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
     else if (msg.reply_to_message?.video) { cfg.welcome.media = msg.reply_to_message.video.file_id; cfg.welcome.mediaType = "video"; }
     else { cfg.welcome.media = null; cfg.welcome.mediaType = null; }
     await saveGroup(env, targetChatId, cfg);
-    return sendQuotedReply(env, chatId, msg.message_id, "✅ Welcome সেভ", userMention(msg.from) + " — কাস্টম ওয়েলকাম সেভ হয়েছে!");
+    return sendQuotedReply(env, chatId, msg.message_id, "✅ Welcome Saved", userMention(msg.from));
   }
-  if (cmd === "resetwelcome") { cfg.welcome = defaultGroupConfig(targetChatId).welcome; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "♻️ Welcome রিসেট", userMention(msg.from) + " — ডিফল্ট ওয়েলকাম সেট হয়েছে।"); }
-  if (cmd === "welcomedelete") { cfg.welcome.autoDelete = Math.max(0, Math.min(25, parseInt(args[0], 10) || 0)); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "⏱️ অটো-ডিলিট", userMention(msg.from) + " — ওয়েলকাম অটো-ডিলিট: <b>" + cfg.welcome.autoDelete + " সেকেন্ড</b>।"); }
-  if (cmd === "goodbye") { cfg.goodbye.enabled = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "👋 Goodbye", userMention(msg.from) + " — গুডবাই <b>" + (cfg.goodbye.enabled ? "চালু" : "বন্ধ") + "</b>।"); }
-  if (cmd === "setgoodbye" && argText) { cfg.goodbye.text = argText; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "✅ Goodbye সেভ", userMention(msg.from) + " — কাস্টম গুডবাই সেভ হয়েছে!"); }
-  if (cmd === "resetgoodbye") { cfg.goodbye.text = DEFAULT_FUNNY.goodbye; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "♻️ Goodbye রিসেট", userMention(msg.from) + " — ডিফল্ট গুডবাই সেট হয়েছে।"); }
-  if (cmd === "captcha") { cfg.captcha.enabled = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🤖 Captcha", userMention(msg.from) + " — ক্যাপচা <b>" + (cfg.captcha.enabled ? "চালু" : "বন্ধ") + "</b>।"); }
-  if (cmd === "captchamode" && ["button", "math", "emoji"].includes((args[0] || "").toLowerCase())) { cfg.captcha.mode = args[0].toLowerCase(); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🤖 Captcha মোড", userMention(msg.from) + " — মোড: <b>" + cfg.captcha.mode + "</b>"); }
+  if (cmd === "resetwelcome") { cfg.welcome = defaultGroupConfig(targetChatId).welcome; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "♻️ Welcome Reset", userMention(msg.from)); }
+  if (cmd === "welcomedelete") { cfg.welcome.autoDelete = Math.max(0, Math.min(25, parseInt(args[0], 10) || 0)); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "⏱️ Auto-Delete", "<b>" + cfg.welcome.autoDelete + "s</b>"); }
+  if (cmd === "goodbye") { cfg.goodbye.enabled = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "👋 Goodbye", "Status: <b>" + (cfg.goodbye.enabled ? "ON" : "OFF") + "</b>"); }
+  if (cmd === "setgoodbye" && argText) { cfg.goodbye.text = argText; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "✅ Goodbye Saved", userMention(msg.from)); }
+  if (cmd === "resetgoodbye") { cfg.goodbye.text = DEFAULT_FUNNY.goodbye; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "♻️ Goodbye Reset", userMention(msg.from)); }
+  if (cmd === "captcha") { cfg.captcha.enabled = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🤖 Captcha", "Status: <b>" + (cfg.captcha.enabled ? "ON" : "OFF") + "</b>"); }
+  if (cmd === "captchamode" && ["button", "math", "emoji"].includes((args[0] || "").toLowerCase())) { cfg.captcha.mode = args[0].toLowerCase(); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🤖 Captcha Mode", "<b>" + cfg.captcha.mode + "</b>"); }
 
-  if (cmd === "lock" && args[0] && LOCK_TYPES.includes(args[0].toLowerCase())) { cfg.locks[args[0].toLowerCase()] = true; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🔒 লক চালু", userMention(msg.from) + " — <b>" + args[0].toLowerCase() + "</b> লক করা হয়েছে!"); }
-  if (cmd === "unlock" && args[0] && LOCK_TYPES.includes(args[0].toLowerCase())) { cfg.locks[args[0].toLowerCase()] = false; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🔓 আনলক", userMention(msg.from) + " — <b>" + args[0].toLowerCase() + "</b> আনলক করা হয়েছে!"); }
-  if (cmd === "lockall" || cmd === "unlockall") { const v = cmd === "lockall"; for (const k of LOCK_TYPES) cfg.locks[k] = v; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, v ? "🔒 সব লক!" : "🔓 সব আনলক!", userMention(msg.from) + " — সব লক <b>" + (v ? "চালু" : "বন্ধ") + "</b>।"); }
-  if (cmd === "addblocklist" && argText) { if (!cfg.blacklist.includes(argText.toLowerCase())) cfg.blacklist.push(argText.toLowerCase()); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🧼 ব্লকলিস্ট যোগ", userMention(msg.from) + " — <code>" + escHtml(argText) + "</code> ব্লক করা হয়েছে!"); }
-  if (cmd === "rmblocklist" && argText) { cfg.blacklist = cfg.blacklist.filter((w) => w !== argText.toLowerCase()); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "✅ ব্লকলিস্ট রিমুভ", userMention(msg.from) + " — সরানো হয়েছে।"); }
-  if (cmd === "setflood" && args[0]) { cfg.flood.limit = args[0].toLowerCase() === "off" ? 0 : Math.max(2, parseInt(args[0], 10) || 5); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🌊 অ্যান্টি-ফ্লাড", userMention(msg.from) + " — লিমিট: <b>" + (cfg.flood.limit || "বন্ধ") + "</b>"); }
-  if (cmd === "floodmode" && ["mute", "ban", "kick", "warn"].includes((args[0] || "").toLowerCase())) { cfg.flood.mode = args[0].toLowerCase(); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🌊 ফ্লাড মোড", userMention(msg.from) + " — শাস্তি: <b>" + cfg.flood.mode + "</b>"); }
-  if (cmd === "antiraid") { cfg.antiraid = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🛡️ Anti-Raid", userMention(msg.from) + " — <b>" + (cfg.antiraid ? "চালু" : "বন্ধ") + "</b>!"); }
-  if (cmd === "fsub") { cfg.fsub = (!args[0] || args[0].toLowerCase() === "off") ? "" : args[0]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📢 Force Sub", userMention(msg.from) + " — <b>" + (cfg.fsub || "বন্ধ") + "</b>"); }
+  if (cmd === "lock" && args[0] && LOCK_TYPES.includes(args[0].toLowerCase())) { cfg.locks[args[0].toLowerCase()] = true; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🔒 Locked", "<b>" + args[0].toLowerCase() + "</b> locked!"); }
+  if (cmd === "unlock" && args[0] && LOCK_TYPES.includes(args[0].toLowerCase())) { cfg.locks[args[0].toLowerCase()] = false; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🔓 Unlocked", "<b>" + args[0].toLowerCase() + "</b> unlocked!"); }
+  if (cmd === "lockall" || cmd === "unlockall") { const v = cmd === "lockall"; for (const k of LOCK_TYPES) cfg.locks[k] = v; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, v ? "🔒 All Locked" : "🔓 All Unlocked", userMention(msg.from)); }
+  if (cmd === "addblocklist" && argText) { if (!cfg.blacklist.includes(argText.toLowerCase())) cfg.blacklist.push(argText.toLowerCase()); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🧼 Blacklisted", "<code>" + escHtml(argText) + "</code>"); }
+  if (cmd === "rmblocklist" && argText) { cfg.blacklist = cfg.blacklist.filter((w) => w !== argText.toLowerCase()); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "✅ Removed", "<code>" + escHtml(argText) + "</code>"); }
+  if (cmd === "setflood" && args[0]) { cfg.flood.limit = args[0].toLowerCase() === "off" ? 0 : Math.max(2, parseInt(args[0], 10) || 5); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🌊 Anti-Flood", "Limit: <b>" + (cfg.flood.limit || "OFF") + "</b>"); }
+  if (cmd === "floodmode" && ["mute", "ban", "kick", "warn"].includes((args[0] || "").toLowerCase())) { cfg.flood.mode = args[0].toLowerCase(); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🌊 Flood Mode", "<b>" + cfg.flood.mode + "</b>"); }
+  if (cmd === "antiraid") { cfg.antiraid = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🛡️ Anti-Raid", "<b>" + (cfg.antiraid ? "ON" : "OFF") + "</b>"); }
+  if (cmd === "fsub") { cfg.fsub = (!args[0] || args[0].toLowerCase() === "off") ? "" : args[0]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📢 Force Sub", "<b>" + (cfg.fsub || "OFF") + "</b>"); }
   if (cmd === "nightmode") {
     const on = (args[0] || "").toLowerCase() !== "off";
     cfg.nightMode.enabled = on;
     if (args[1]) cfg.nightMode.start = parseInt(args[1], 10) % 24;
     if (args[2]) cfg.nightMode.end = parseInt(args[2], 10) % 24;
     await saveGroup(env, targetChatId, cfg);
-    return sendQuotedReply(env, chatId, msg.message_id, "🌙 Night Mode", userMention(msg.from) + " — <b>" + (on ? "চালু (" + cfg.nightMode.start + ":00-" + cfg.nightMode.end + ":00 BD)" : "বন্ধ") + "</b>।");
+    return sendQuotedReply(env, chatId, msg.message_id, "🌙 Night Mode", "<b>" + (on ? "ON (" + cfg.nightMode.start + ":00-" + cfg.nightMode.end + ":00 BD)" : "OFF") + "</b>");
   }
 
-  if (cmd === "save" && args[0]) { const content = args.slice(1).join(" ") || msg.reply_to_message?.text || ""; if (!content) return; cfg.notes[args[0].toLowerCase()] = content; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📝 নোট সেভ", userMention(msg.from) + " — <code>#" + escHtml(args[0].toLowerCase()) + "</code> সেভ হয়েছে!"); }
-  if (cmd === "clear" && args[0]) { delete cfg.notes[args[0].toLowerCase()]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🗑️ নোট ডিলিট", userMention(msg.from) + " — মুছে ফেলা হয়েছে।"); }
-  if (cmd === "filter" && args[0]) { const val = args.slice(1).join(" ") || msg.reply_to_message?.text || ""; if (!val) return; cfg.filters[args[0].toLowerCase()] = val; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "💬 ফিল্টার যোগ", userMention(msg.from) + " — <code>" + escHtml(args[0].toLowerCase()) + "</code> সেভ হয়েছে!"); }
-  if (cmd === "stop" && args[0]) { delete cfg.filters[args[0].toLowerCase()]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🛑 ফিল্টার বন্ধ", userMention(msg.from) + " — সরানো হয়েছে।"); }
-  if (cmd === "stopall") { cfg.filters = {}; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🛑 সব ফিল্টার বন্ধ", userMention(msg.from) + " — সব ফিল্টার মুছে দেওয়া হয়েছে।"); }
-  if (cmd === "setrules" && argText) { cfg.rules = argText; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📜 রুলস সেভ", userMention(msg.from) + " — নতুন রুলস সেট হয়েছে!"); }
-  if (cmd === "clearrules") { cfg.rules = ""; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🗑️ রুলস ক্লিয়ার", userMention(msg.from) + " — রুলস মুছে ফেলা হয়েছে।"); }
+  if (cmd === "save" && args[0]) { const content = args.slice(1).join(" ") || msg.reply_to_message?.text || ""; if (!content) return; cfg.notes[args[0].toLowerCase()] = content; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📝 Note Saved", "<code>#" + escHtml(args[0].toLowerCase()) + "</code>"); }
+  if (cmd === "clear" && args[0]) { delete cfg.notes[args[0].toLowerCase()]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🗑️ Note Deleted", userMention(msg.from)); }
+  if (cmd === "filter" && args[0]) { const val = args.slice(1).join(" ") || msg.reply_to_message?.text || ""; if (!val) return; cfg.filters[args[0].toLowerCase()] = val; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "💬 Filter Added", "<code>" + escHtml(args[0].toLowerCase()) + "</code>"); }
+  if (cmd === "stop" && args[0]) { delete cfg.filters[args[0].toLowerCase()]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🛑 Filter Stopped", userMention(msg.from)); }
+  if (cmd === "stopall") { cfg.filters = {}; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🛑 All Filters Cleared", userMention(msg.from)); }
+  if (cmd === "setrules" && argText) { cfg.rules = argText; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📜 Rules Saved", userMention(msg.from)); }
+  if (cmd === "clearrules") { cfg.rules = ""; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🗑️ Rules Cleared", userMention(msg.from)); }
 
   if (cmd === "del" && msg.reply_to_message) { await tg(env, "deleteMessage", { chat_id: targetChatId, message_id: msg.reply_to_message.message_id }); await tg(env, "deleteMessage", { chat_id: targetChatId, message_id: msg.message_id }); return; }
   if (cmd === "purge" && msg.reply_to_message) {
     const ids = [];
     for (let id = msg.reply_to_message.message_id; id <= msg.message_id && ids.length < 100; id++) ids.push(id);
     await tg(env, "deleteMessages", { chat_id: targetChatId, message_ids: ids });
-    const sent = await sendQuotedReply(env, chatId, null, "🧹 Purge সম্পন্ন!", userMention(msg.from) + " — " + getFunny(cfg, "purge", { count: ids.length }));
+    const sent = await sendQuotedReply(env, chatId, null, "🧹 Purged!", userMention(msg.from) + " — " + getFunny(cfg, "purge", { count: ids.length }));
     if (sent.ok) deleteLater(env, ctx, chatId, sent.result.message_id, 8);
     return;
   }
-  if (cmd === "pin" && msg.reply_to_message) { await tg(env, "pinChatMessage", { chat_id: targetChatId, message_id: msg.reply_to_message.message_id, disable_notification: args[0] !== "loud" }); return sendQuotedReply(env, chatId, msg.message_id, "📌 পিন করা হয়েছে!", userMention(msg.from) + " — মেসেজটি পিন করে দিয়েছি।"); }
-  if (cmd === "unpin") { await tg(env, "unpinChatMessage", { chat_id: targetChatId, ...(msg.reply_to_message ? { message_id: msg.reply_to_message.message_id } : {}) }); return sendQuotedReply(env, chatId, msg.message_id, "📌 আনপিন", userMention(msg.from) + " — পিন সরানো হয়েছে।"); }
-  if (cmd === "unpinall") { await tg(env, "unpinAllChatMessages", { chat_id: targetChatId }); return sendQuotedReply(env, chatId, msg.message_id, "📌 সব আনপিন", userMention(msg.from) + " — সব পিন সরানো হয়েছে।"); }
-  if (cmd === "cleanservice") { cfg.cleanService = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🧹 Clean Service", userMention(msg.from) + " — <b>" + (cfg.cleanService ? "চালু" : "বন্ধ") + "</b>।"); }
-  if (cmd === "cleancommand") { cfg.cleanCommand = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🧹 Clean Command", userMention(msg.from) + " — <b>" + (cfg.cleanCommand ? "চালু" : "বন্ধ") + "</b>।"); }
-  if (cmd === "setlog" && args[0]) { cfg.logChannel = args[0]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📋 Log Channel", userMention(msg.from) + " — সেট হয়েছে: <code>" + escHtml(args[0]) + "</code>"); }
-  if (cmd === "unsetlog") { cfg.logChannel = null; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📋 Log Channel", userMention(msg.from) + " — বন্ধ করা হয়েছে।"); }
-  if (cmd === "logchannel") return sendQuotedReply(env, chatId, msg.message_id, "📋 Log Channel", "বর্তমান লগ চ্যানেল: <code>" + (cfg.logChannel || "নেই") + "</code>");
-
-  if (cmd === "invitelink") { const r = await tg(env, "exportChatInviteLink", { chat_id: targetChatId }); return sendQuotedReply(env, chatId, msg.message_id, "🔗 ইনভাইট লিংক", r.ok ? "<code>" + r.result + "</code>" : "লিংক তৈরি করতে পারিনি।"); }
-  if (cmd === "setgtitle" && argText) { await tg(env, "setChatTitle", { chat_id: targetChatId, title: argText }); return sendQuotedReply(env, chatId, msg.message_id, "✅ নাম বদলেছে", userMention(msg.from) + " — নতুন নাম: <b>" + escHtml(argText) + "</b>"); }
-  if (cmd === "setgdesc" && argText) { await tg(env, "setChatDescription", { chat_id: targetChatId, description: argText }); return sendQuotedReply(env, chatId, msg.message_id, "✅ ডেসক্রিপশন আপডেট", userMention(msg.from) + " — আপডেট হয়েছে।"); }
+  if (cmd === "pin" && msg.reply_to_message) { await tg(env, "pinChatMessage", { chat_id: targetChatId, message_id: msg.reply_to_message.message_id, disable_notification: args[0] !== "loud" }); return sendQuotedReply(env, chatId, msg.message_id, "📌 Pinned!", userMention(msg.from)); }
+  if (cmd === "unpin") { await tg(env, "unpinChatMessage", { chat_id: targetChatId, ...(msg.reply_to_message ? { message_id: msg.reply_to_message.message_id } : {}) }); return sendQuotedReply(env, chatId, msg.message_id, "📌 Unpinned", userMention(msg.from)); }
+  if (cmd === "unpinall") { await tg(env, "unpinAllChatMessages", { chat_id: targetChatId }); return sendQuotedReply(env, chatId, msg.message_id, "📌 All Unpinned", userMention(msg.from)); }
+  if (cmd === "cleanservice") { cfg.cleanService = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🧹 Clean Service", "<b>" + (cfg.cleanService ? "ON" : "OFF") + "</b>"); }
+  if (cmd === "cleancommand") { cfg.cleanCommand = (args[0] || "").toLowerCase() !== "off"; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🧹 Clean Command", "<b>" + (cfg.cleanCommand ? "ON" : "OFF") + "</b>"); }
+  if (cmd === "setlog" && args[0]) { cfg.logChannel = args[0]; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📋 Log Channel", "<code>" + escHtml(args[0]) + "</code>"); }
+  if (cmd === "unsetlog") { cfg.logChannel = null; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "📋 Log Channel", "Disabled."); }
+  if (cmd === "logchannel") return sendQuotedReply(env, chatId, msg.message_id, "📋 Log Channel", "<code>" + (cfg.logChannel || "None") + "</code>");
+  if (cmd === "invitelink") { const r = await tg(env, "exportChatInviteLink", { chat_id: targetChatId }); return sendQuotedReply(env, chatId, msg.message_id, "🔗 Invite Link", r.ok ? "<code>" + r.result + "</code>" : "Failed."); }
+  if (cmd === "setgtitle" && argText) { await tg(env, "setChatTitle", { chat_id: targetChatId, title: argText }); return sendQuotedReply(env, chatId, msg.message_id, "✅ Title Updated", escHtml(argText)); }
+  if (cmd === "setgdesc" && argText) { await tg(env, "setChatDescription", { chat_id: targetChatId, description: argText }); return sendQuotedReply(env, chatId, msg.message_id, "✅ Description Updated", userMention(msg.from)); }
 
   if (cmd === "newfed" && argText) {
     const fedId = "fed_" + crypto.randomUUID().slice(0, 8);
     await env.BOT_KV.put("fed:" + fedId, JSON.stringify({ id: fedId, name: argText, owner: msg.from.id, banned: {} }));
-    return sendQuotedReply(env, chatId, msg.message_id, "🌐 নতুন ফেডারেশন!", userMention(msg.from) + " — <b>" + escHtml(argText) + "</b> তৈরি হয়েছে!\nFed ID: <code>" + fedId + "</code>");
+    return sendQuotedReply(env, chatId, msg.message_id, "🌐 New Federation!", "<b>" + escHtml(argText) + "</b>\nID: <code>" + fedId + "</code>");
   }
   if (cmd === "joinfed" && args[0]) {
     const fed = await env.BOT_KV.get("fed:" + args[0], "json");
-    if (!fed) return sendQuotedReply(env, chatId, msg.message_id, "❌ পাওয়া যায়নি", "এই Fed ID সঠিক নয়।");
+    if (!fed) return sendQuotedReply(env, chatId, msg.message_id, "❌ Not Found", "Invalid Fed ID.");
     cfg.fedId = fed.id; await saveGroup(env, targetChatId, cfg);
-    return sendQuotedReply(env, chatId, msg.message_id, "🌐 ফেডারেশনে যুক্ত!", userMention(msg.from) + " — <b>" + escHtml(fed.name) + "</b>-এ যুক্ত হয়েছে!");
+    return sendQuotedReply(env, chatId, msg.message_id, "🌐 Joined Federation", "<b>" + escHtml(fed.name) + "</b>");
   }
-  if (cmd === "leavefed") { cfg.fedId = null; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🌐 ফেডারেশন ত্যাগ", userMention(msg.from) + " — বের হয়ে এসেছি।"); }
+  if (cmd === "leavefed") { cfg.fedId = null; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "🌐 Left Federation", userMention(msg.from)); }
   if (cmd === "fedinfo") {
-    if (!cfg.fedId) return sendQuotedReply(env, chatId, msg.message_id, "🌐 ফেডারেশন", "কোনো ফেডারেশনে নেই।");
+    if (!cfg.fedId) return sendQuotedReply(env, chatId, msg.message_id, "🌐 Federation", "Not in any federation.");
     const fed = await env.BOT_KV.get("fed:" + cfg.fedId, "json");
-    return sendQuotedReply(env, chatId, msg.message_id, "🌐 Federation Info", "নাম: <b>" + escHtml(fed?.name || "") + "</b>\nID: <code>" + cfg.fedId + "</code>\nFBan: <b>" + Object.keys(fed?.banned || {}).length + "</b>");
+    return sendQuotedReply(env, chatId, msg.message_id, "🌐 Federation Info", "Name: <b>" + escHtml(fed?.name || "") + "</b>\nID: <code>" + cfg.fedId + "</code>\nFBans: <b>" + Object.keys(fed?.banned || {}).length + "</b>");
   }
   if ((cmd === "fban" || cmd === "unfban") && cfg.fedId) {
     const target = await resolveTarget(env, msg, args[0]);
-    if (!target) return sendQuotedReply(env, chatId, msg.message_id, "❓ কাকে?", "Reply দিয়ে <code>/fban</code> দাও।");
+    if (!target) return sendQuotedReply(env, chatId, msg.message_id, "❓ Target?", "Reply with <code>/fban</code>.");
     const fed = await env.BOT_KV.get("fed:" + cfg.fedId, "json");
-    if (!fed || fed.owner !== msg.from.id) return sendQuotedReply(env, chatId, msg.message_id, "🚫 অনুমতি নেই", "শুধু ফেডারেশন ওনার FBan করতে পারবে।");
+    if (!fed || fed.owner !== msg.from.id) return sendQuotedReply(env, chatId, msg.message_id, "🚫 Denied", "Federation owner only.");
     if (cmd === "fban") { fed.banned[target.id] = true; await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id }); }
     else { delete fed.banned[target.id]; await tg(env, "unbanChatMember", { chat_id: targetChatId, user_id: target.id }); }
     await env.BOT_KV.put("fed:" + cfg.fedId, JSON.stringify(fed));
-    return sendQuotedReply(env, chatId, msg.message_id, cmd === "fban" ? "🌐 Global FBan!" : "🌐 UnFBan!", userMention(target) + " — সম্পন্ন হয়েছে!");
+    return sendQuotedReply(env, chatId, msg.message_id, cmd === "fban" ? "🌐 Global FBan!" : "🌐 UnFBan!", userMention(target));
   }
 
-  if (cmd === "funnytexts") {
-    return sendQuotedReply(env, chatId, msg.message_id, "🎭 কাস্টম ফানি টেক্সট",
-      "এডিট করতে লেখো: <code>/setfunny ban নতুন মেসেজ</code>\n\n<b>Keys:</b>\n" + Object.keys(DEFAULT_FUNNY).map((k) => "<code>" + k + "</code>").join(" · "));
-  }
+  if (cmd === "funnytexts") return sendQuotedReply(env, chatId, msg.message_id, "🎭 Funny Keys", "Usage: <code>/setfunny ban new text</code>\n\n" + Object.keys(DEFAULT_FUNNY).map((k) => "<code>" + k + "</code>").join(" · "));
   if (cmd === "setfunny" && args[0] && args.length > 1) {
     const key = args[0].toLowerCase();
-    if (!DEFAULT_FUNNY[key]) return sendQuotedReply(env, chatId, msg.message_id, "❌ ভুল Key", "সঠিক Key দেখতে <code>/funnytexts</code> লেখো।");
+    if (!DEFAULT_FUNNY[key]) return sendQuotedReply(env, chatId, msg.message_id, "❌ Invalid Key", "Check <code>/funnytexts</code>.");
     cfg.funny[key] = args.slice(1).join(" ");
     await saveGroup(env, targetChatId, cfg);
-    return sendQuotedReply(env, chatId, msg.message_id, "✅ ফানি রিপ্লাই আপডেট!", userMention(msg.from) + " — <code>" + key + "</code> সেভ হয়েছে!");
+    return sendQuotedReply(env, chatId, msg.message_id, "✅ Updated!", "<code>" + key + "</code> saved!");
   }
-  if (cmd === "resetfunny") { cfg.funny = {}; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "♻️ রিসেট!", userMention(msg.from) + " — সব ফানি রিপ্লাই ডিফল্ট হয়েছে।"); }
-  if (cmd === "export") return sendQuotedReply(env, chatId, msg.message_id, "📦 গ্রুপ ব্যাকআপ", "<pre>" + escHtml(JSON.stringify(cfg, null, 2).slice(0, 3800)) + "</pre>");
+  if (cmd === "resetfunny") { cfg.funny = {}; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "♻️ Reset!", "All funny replies reset."); }
+  if (cmd === "export") return sendQuotedReply(env, chatId, msg.message_id, "📦 Backup JSON", "<pre>" + escHtml(JSON.stringify(cfg, null, 2).slice(0, 3800)) + "</pre>");
 }
 
 async function handleCallback(cb, env, ctx, origin) {
@@ -1260,6 +1415,57 @@ async function handleCallback(cb, env, ctx, origin) {
   const chatId = cb.message?.chat?.id;
   const msgId = cb.message?.message_id;
   const user = cb.from;
+
+  // Profile Card & Leaderboard Refresh/Switch Buttons
+  if (data.startsWith("ui:")) {
+    const [, kind, gidStr, uidStr] = data.split(":");
+    const gid = Number(gidStr);
+    const cfg = await getGroup(env, gid);
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🔄 Updated!" });
+    if (kind === "lb") {
+      return tg(env, "sendMessage", {
+        chat_id: chatId,
+        text: buildLeaderboardContent(cfg),
+        parse_mode: "HTML",
+        reply_markup: {
+          inline_keyboard: [[
+            { text: tUI(cfg, "btn_profile"), callback_data: "ui:prof:" + gid + ":" + user.id, style: "primary" },
+            { text: tUI(cfg, "btn_refresh"), callback_data: "ui:lb:" + gid, style: "success" }
+          ]]
+        }
+      });
+    }
+    if (kind === "prof") {
+      const targetId = Number(uidStr) || user.id;
+      const mRes = await tg(env, "getChatMember", { chat_id: gid, user_id: targetId });
+      const targetUser = (mRes.ok && mRes.result?.user) ? mRes.result.user : user;
+      return sendProfileCard(env, origin, chatId, null, cfg, targetUser);
+    }
+    return;
+  }
+
+  // Language Switcher Callback
+  if (data.startsWith("lang:")) {
+    const [, gidStr, newLang] = data.split(":");
+    const gid = Number(gidStr);
+    const st = await getMemberStatus(env, gid, user.id);
+    const cfg = await getGroup(env, gid);
+    if (!isAdminStatus(st)) return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: tUI(cfg, "no_perm"), show_alert: true });
+    cfg.lang = newLang === "en" ? "en" : "bn";
+    await saveGroup(env, gid, cfg);
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ Saved!" });
+    return tg(env, "editMessageText", {
+      chat_id: chatId, message_id: msgId,
+      text: formatQuote("🌐 Language / ভাষা", tUI(cfg, "lang_set")),
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [[
+          { text: "🇧🇩 বাংলা (BN)", callback_data: "lang:" + gid + ":bn", style: cfg.lang === "bn" ? "success" : "primary" },
+          { text: "🇬🇧 English (EN)", callback_data: "lang:" + gid + ":en", style: cfg.lang === "en" ? "success" : "primary" }
+        ]]
+      }
+    });
+  }
 
   if (data.startsWith("mod:")) {
     const key = data.slice(4);
@@ -1278,53 +1484,41 @@ async function handleCallback(cb, env, ctx, origin) {
       });
     }
     const mod = MODULES[key];
-    if (mod) {
-      return tg(env, "editMessageText", {
-        chat_id: chatId, message_id: msgId,
-        text: formatQuote(mod.title, mod.body, "Select another module or Home"),
-        parse_mode: "HTML", reply_markup: buildModuleKeyboard(key)
-      });
-    }
+    if (mod) return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote(mod.title, mod.body, "Select another module or Home"), parse_mode: "HTML", reply_markup: buildModuleKeyboard(key) });
     return;
   }
 
   if (data.startsWith("cap:")) {
     const [, uidStr, result] = data.split(":");
-    if (String(user.id) !== uidStr) return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "এটা তোমার ক্যাপচা নয় বস!", show_alert: true });
-    if (result !== "ok") return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "ভুল উত্তর! আবার চেষ্টা করো।", show_alert: true });
-    await tg(env, "restrictChatMember", {
-      chat_id: chatId, user_id: user.id,
-      permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true }
-    });
+    if (String(user.id) !== uidStr) return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "Not your captcha!", show_alert: true });
+    if (result !== "ok") return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "Wrong answer! Try again.", show_alert: true });
+    await tg(env, "restrictChatMember", { chat_id: chatId, user_id: user.id, permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true } });
     const cfg = await getGroup(env, chatId);
-    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ ভেরিফাইড!" });
-    return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("✅ ভেরিফিকেশন সফল!", userMention(user) + " — " + getFunny(cfg, "captcha_pass")), parse_mode: "HTML" });
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ Verified!" });
+    return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("✅ Verified!", userMention(user) + " — " + getFunny(cfg, "captcha_pass")), parse_mode: "HTML" });
   }
 
   if (data.startsWith("act:")) {
     const [, action, targetIdStr] = data.split(":");
     const st = await getMemberStatus(env, chatId, user.id);
-    if (!isAdminStatus(st)) return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "শুধু অ্যাডমিনরা এটা চাপতে পারবে!", show_alert: true });
+    if (!isAdminStatus(st)) return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "Admins only!", show_alert: true });
     const targetId = Number(targetIdStr);
     const cfg = await getGroup(env, chatId);
     if (action === "unban") {
       await tg(env, "unbanChatMember", { chat_id: chatId, user_id: targetId, only_if_banned: true });
-      await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🕊️ আনব্যান করা হয়েছে!" });
-      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("🕊️ আনব্যান!", userMention(user) + " ইউজারকে (<code>" + targetId + "</code>) আনব্যান করেছেন।"), parse_mode: "HTML" });
+      await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🕊️ Unbanned!" });
+      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("🕊️ Unbanned!", userMention(user) + " unbanned <code>" + targetId + "</code>."), parse_mode: "HTML" });
     }
     if (action === "unmute") {
-      await tg(env, "restrictChatMember", {
-        chat_id: chatId, user_id: targetId,
-        permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true }
-      });
-      await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🔊 আনমিউট করা হয়েছে!" });
-      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("🔊 আনমিউট!", userMention(user) + " ইউজারকে (<code>" + targetId + "</code>) আনমিউট করেছেন।"), parse_mode: "HTML" });
+      await tg(env, "restrictChatMember", { chat_id: chatId, user_id: targetId, permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true } });
+      await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🔊 Unmuted!" });
+      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("🔊 Unmuted!", userMention(user) + " unmuted <code>" + targetId + "</code>."), parse_mode: "HTML" });
     }
     if (action === "rmwarn") {
       cfg.warns[String(targetId)] = Math.max(0, (cfg.warns[String(targetId)] || 0) - 1);
       await saveGroup(env, chatId, cfg);
-      await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "♻️ ১টি ওয়ার্ন কমানো হয়েছে!" });
-      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("♻️ ওয়ার্ন কমানো হয়েছে", userMention(user) + " ১টি ওয়ার্ন কমিয়েছেন (বর্তমান: <b>" + cfg.warns[String(targetId)] + "/" + cfg.warnLimit + "</b>)।"), parse_mode: "HTML" });
+      await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "♻️ Warn removed!" });
+      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: formatQuote("♻️ Warn Removed", userMention(user) + " (" + cfg.warns[String(targetId)] + "/" + cfg.warnLimit + ")"), parse_mode: "HTML" });
     }
     return;
   }
@@ -1333,7 +1527,7 @@ async function handleCallback(cb, env, ctx, origin) {
     const [, gidStr, setting] = data.split(":");
     const gid = Number(gidStr);
     const st = await getMemberStatus(env, gid, user.id);
-    if (!isAdminStatus(st)) return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "শুধু অ্যাডমিনরা সেটিংস বদলাতে পারবে!", show_alert: true });
+    if (!isAdminStatus(st)) return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "Admins only!", show_alert: true });
     const cfg = await getGroup(env, gid);
     if (setting === "welcome") cfg.welcome.enabled = !cfg.welcome.enabled;
     else if (setting === "goodbye") cfg.goodbye.enabled = !cfg.goodbye.enabled;
@@ -1343,8 +1537,9 @@ async function handleCallback(cb, env, ctx, origin) {
     else if (setting === "lock_forward") cfg.locks.forward = !cfg.locks.forward;
     else if (setting === "antiraid") cfg.antiraid = !cfg.antiraid;
     else if (setting === "nightmode") cfg.nightMode.enabled = !cfg.nightMode.enabled;
+    else if (setting === "lang") cfg.lang = cfg.lang === "en" ? "bn" : "en";
     await saveGroup(env, gid, cfg);
-    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ আপডেট হয়েছে!" });
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ Updated!" });
     return tg(env, "editMessageReplyMarkup", { chat_id: chatId, message_id: msgId, reply_markup: buildGroupPanelKeyboard(cfg, origin) });
   }
 }
@@ -1389,9 +1584,10 @@ function renderDashboardHtml() {
     ".btn{width:100%;padding:12px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}",
     ".toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#052e16;padding:10px 18px;border-radius:999px;font-weight:700;display:none}",
     "</style></head><body>",
-    '<div class="header"><h2>🛡️ ' + BOT_NAME + '</h2><span class="badge">24/7 Live</span></div>',
+    '<div class="header"><h2>🛡️ ' + BOT_NAME + '</h2><span class="badge">v2 Live</span></div>',
     '<div class="card"><label>তোমার গ্রুপ বেছে নাও</label><select id="groupSelect"><option value="">লোড হচ্ছে...</option></select></div>',
     '<div id="settingsArea" style="display:none;"><div class="card">',
+    '<label>🌐 গ্রুপের ভাষা (Language)</label><select id="lang"><option value="bn">🇧🇩 বাংলা (Bengali)</option><option value="en">🇬🇧 English</option></select>',
     '<div class="row"><span>🎉 Welcome মেসেজ</span><button class="toggle" id="t_welcome"></button></div>',
     '<div class="row"><span>👋 Goodbye মেসেজ</span><button class="toggle" id="t_goodbye"></button></div>',
     '<div class="row"><span>🤖 Captcha ভেরিফিকেশন</span><button class="toggle" id="t_captcha"></button></div>',
@@ -1402,7 +1598,7 @@ function renderDashboardHtml() {
     '<div class="row"><span>🌙 Night Mode (রাত ১২টা–৬টা)</span><button class="toggle" id="t_nightMode"></button></div>',
     '</div><div class="card"><label>⚠️ ওয়ার্ন লিমিট ও শাস্তি</label><input type="number" id="warnLimit" min="1" max="20" value="3" />',
     '<select id="warnMode"><option value="ban">Ban</option><option value="mute">Mute</option><option value="kick">Kick</option></select>',
-    '<label>📢 Force Subscribe চ্যানেল (যেমন: @mychannel)</label><input type="text" id="fsub" placeholder="@channelusername" />',
+    '<label>📢 Force Subscribe চ্যানেল (@channel)</label><input type="text" id="fsub" placeholder="@channelusername" />',
     '<label>🎭 কাস্টম ফানি Ban রিপ্লাই</label><textarea id="funnyBan" rows="2"></textarea>',
     '<label>🎭 কাস্টম ফানি Warn রিপ্লাই</label><textarea id="funnyWarn" rows="2"></textarea>',
     '<button class="btn" id="saveBtn">💾 সেটিংস সেভ করো</button></div></div>',
@@ -1413,8 +1609,8 @@ function renderDashboardHtml() {
     "async function api(b){const r=await fetch('/api/dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData},b))});return r.json();}",
     "function setToggle(id,v){const el=document.getElementById(id);el.classList.toggle('on',!!v);el.onclick=()=>el.classList.toggle('on');}",
     "async function init(){const res=await api({action:'list_groups'});const sel=document.getElementById('groupSelect');if(!res.ok||!res.groups||!res.groups.length){sel.innerHTML='<option value=\"\">কোনো অ্যাডমিন গ্রুপ পাওয়া যায়নি</option>';return;}sel.innerHTML=res.groups.map(g=>'<option value=\"'+g.id+'\">'+g.title+'</option>').join('');sel.onchange=()=>loadGroup(sel.value);loadGroup(res.groups[0].id);}",
-    "async function loadGroup(gid){currentGroup=gid;const res=await api({action:'get_group',groupId:gid});if(!res.ok)return;cfg=res.cfg;document.getElementById('settingsArea').style.display='block';setToggle('t_welcome',cfg.welcome.enabled);setToggle('t_goodbye',cfg.goodbye.enabled);setToggle('t_captcha',cfg.captcha.enabled);setToggle('t_cleanService',cfg.cleanService);setToggle('t_lockLinks',cfg.locks.links);setToggle('t_lockForward',cfg.locks.forward);setToggle('t_antiraid',cfg.antiraid);setToggle('t_nightMode',cfg.nightMode.enabled);document.getElementById('warnLimit').value=cfg.warnLimit||3;document.getElementById('warnMode').value=cfg.warnMode||'ban';document.getElementById('fsub').value=cfg.fsub||'';document.getElementById('funnyBan').value=(cfg.funny&&cfg.funny.ban)||'';document.getElementById('funnyWarn').value=(cfg.funny&&cfg.funny.warn)||'';}",
-    "document.getElementById('saveBtn').onclick=async()=>{if(!cfg||!currentGroup)return;cfg.welcome.enabled=document.getElementById('t_welcome').classList.contains('on');cfg.goodbye.enabled=document.getElementById('t_goodbye').classList.contains('on');cfg.captcha.enabled=document.getElementById('t_captcha').classList.contains('on');cfg.cleanService=document.getElementById('t_cleanService').classList.contains('on');cfg.locks.links=document.getElementById('t_lockLinks').classList.contains('on');cfg.locks.forward=document.getElementById('t_lockForward').classList.contains('on');cfg.antiraid=document.getElementById('t_antiraid').classList.contains('on');cfg.nightMode.enabled=document.getElementById('t_nightMode').classList.contains('on');cfg.warnLimit=Number(document.getElementById('warnLimit').value)||3;cfg.warnMode=document.getElementById('warnMode').value;cfg.fsub=document.getElementById('fsub').value.trim();cfg.funny=cfg.funny||{};const fb=document.getElementById('funnyBan').value.trim(),fw=document.getElementById('funnyWarn').value.trim();if(fb)cfg.funny.ban=fb;else delete cfg.funny.ban;if(fw)cfg.funny.warn=fw;else delete cfg.funny.warn;const res=await api({action:'save_group',groupId:currentGroup,cfg});if(res.ok){const t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',2000);}};",
+    "async function loadGroup(gid){currentGroup=gid;const res=await api({action:'get_group',groupId:gid});if(!res.ok)return;cfg=res.cfg;document.getElementById('settingsArea').style.display='block';document.getElementById('lang').value=cfg.lang||'bn';setToggle('t_welcome',cfg.welcome.enabled);setToggle('t_goodbye',cfg.goodbye.enabled);setToggle('t_captcha',cfg.captcha.enabled);setToggle('t_cleanService',cfg.cleanService);setToggle('t_lockLinks',cfg.locks.links);setToggle('t_lockForward',cfg.locks.forward);setToggle('t_antiraid',cfg.antiraid);setToggle('t_nightMode',cfg.nightMode.enabled);document.getElementById('warnLimit').value=cfg.warnLimit||3;document.getElementById('warnMode').value=cfg.warnMode||'ban';document.getElementById('fsub').value=cfg.fsub||'';document.getElementById('funnyBan').value=(cfg.funny&&cfg.funny.ban)||'';document.getElementById('funnyWarn').value=(cfg.funny&&cfg.funny.warn)||'';}",
+    "document.getElementById('saveBtn').onclick=async()=>{if(!cfg||!currentGroup)return;cfg.lang=document.getElementById('lang').value;cfg.welcome.enabled=document.getElementById('t_welcome').classList.contains('on');cfg.goodbye.enabled=document.getElementById('t_goodbye').classList.contains('on');cfg.captcha.enabled=document.getElementById('t_captcha').classList.contains('on');cfg.cleanService=document.getElementById('t_cleanService').classList.contains('on');cfg.locks.links=document.getElementById('t_lockLinks').classList.contains('on');cfg.locks.forward=document.getElementById('t_lockForward').classList.contains('on');cfg.antiraid=document.getElementById('t_antiraid').classList.contains('on');cfg.nightMode.enabled=document.getElementById('t_nightMode').classList.contains('on');cfg.warnLimit=Number(document.getElementById('warnLimit').value)||3;cfg.warnMode=document.getElementById('warnMode').value;cfg.fsub=document.getElementById('fsub').value.trim();cfg.funny=cfg.funny||{};const fb=document.getElementById('funnyBan').value.trim(),fw=document.getElementById('funnyWarn').value.trim();if(fb)cfg.funny.ban=fb;else delete cfg.funny.ban;if(fw)cfg.funny.warn=fw;else delete cfg.funny.warn;const res=await api({action:'save_group',groupId:currentGroup,cfg});if(res.ok){const t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',2000);}};",
     "init();</script></body></html>"
   ].join("");
 }
@@ -1424,8 +1620,15 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/" && request.method === "GET") {
-      return new Response("🛡️ " + BOT_NAME + " is Live 24/7 on Cloudflare Workers!", {
+      return new Response("🛡️ " + BOT_NAME + " v2 is Live 24/7 on Cloudflare Workers!", {
         headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+    }
+
+    // Dynamic Dark-Gold Profile Card SVG Endpoint
+    if (url.pathname === "/card.svg" && request.method === "GET") {
+      return new Response(renderProfileCardSvg(url.searchParams), {
+        headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=60" }
       });
     }
 
@@ -1442,16 +1645,17 @@ export default {
         commands: [
           { command: "start", description: "হোম মেনু ও বট শুরু" },
           { command: "help", description: "সব কমান্ড লিস্ট (১৩ মডিউল)" },
+          { command: "profile", description: "ভিজ্যুয়াল প্রোফাইল কার্ড ও লেভেল" },
+          { command: "leaderboard", description: "টপ অ্যাক্টিভ লিডারবোর্ড" },
+          { command: "lang", description: "গ্রুপের ভাষা (বাংলা / English)" },
           { command: "panel", description: "ইন্টারঅ্যাক্টিভ সেটিংস প্যানেল" },
           { command: "dashboard", description: "Mini App ড্যাশবোর্ড ওপেন" },
-          { command: "rules", description: "গ্রুপের নিয়মকানুন" },
-          { command: "top", description: "টপ অ্যাক্টিভ লিডারবোর্ড" },
-          { command: "afk", description: "AFK স্ট্যাটাস সেট করো" }
+          { command: "rules", description: "গ্রুপের নিয়মকানুন" }
         ]
       });
       return new Response(JSON.stringify({
         ok: true,
-        bot: BOT_NAME,
+        bot: BOT_NAME + " v2",
         webhook: wh.ok ? "✅ Connected" : wh,
         dashboard_button: menu.ok ? "✅ Dashboard Button Set" : menu,
         commands: cmds.ok ? "✅ Commands Registered" : cmds
