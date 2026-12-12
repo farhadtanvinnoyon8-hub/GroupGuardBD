@@ -1,0 +1,11 @@
+{
+  "name": "group-guard-bot",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "BOT_KV",
+      "id": "এখানে_তোমার_BOT_KV_এর_ID_বসাবে"
+    }
+  ]
+}
