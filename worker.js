@@ -1,3 +1,4 @@
+```javascript
 /**
  * ============================================================================
  *  🛡️ GROUP GUARD — Full Rose+ Telegram Group Management Bot
@@ -2077,3 +2078,4 @@ export default {
     return new Response("Not Found", { status: 404 });
   }
 };
+```
