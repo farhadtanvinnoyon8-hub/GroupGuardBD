@@ -83,24 +83,40 @@ const UI_TEXT = {
   bn: {
     lang_set: "✅ গ্রুপের ভাষা এখন <b>বাংলা (BN)</b> সেট করা হয়েছে!",
     lang_pick: "🌐 এই গ্রুপের ভাষা বেছে নাও:",
-    lb_title: "🏆 টপ অ্যাক্টিভ লিডারবোর্ড",
+    lb_head: "লিডারবোর্ড",
+    lb_all: "সর্বকালের সেরা",
+    lb_today: "আজকের সেরা",
+    lb_week: "৭ দিনের সেরা",
+    lb_karma: "কার্মা লিডারবোর্ড",
     lb_empty: "এখনো কোনো মেসেজ ডাটা জমা হয়নি—কথা বলা শুরু করো!",
-    lb_footer: "বেশি মেসেজ দিয়ে #১ র‍্যাংকে ওঠো!",
-    btn_lb: "🏆 Leaderboard",
-    btn_refresh: "🔄 Refresh",
-    btn_profile: "🪪 My Profile",
+    lb_your_rank: "আপনার অবস্থান",
+    btn_all: "সবসময়",
+    btn_today: "আজকে",
+    btn_week: "৭ দিন",
+    btn_karma: "কার্মা",
+    btn_profile: "আমার প্রোফাইল",
+    btn_lb: "লিডারবোর্ড",
+    btn_refresh: "রিফ্রেশ",
     prof_title: "🪪 প্রোফাইল কার্ড",
     no_perm: "শুধু অ্যাডমিনরা এটি পরিবর্তন করতে পারবে!"
   },
   en: {
     lang_set: "✅ Group language is now set to <b>English (EN)</b>!",
     lang_pick: "🌐 Choose this group's language:",
-    lb_title: "🏆 Top Active Leaderboard",
+    lb_head: "Leaderboard",
+    lb_all: "All Time",
+    lb_today: "Today",
+    lb_week: "7 Days",
+    lb_karma: "Karma",
     lb_empty: "No message activity recorded yet — start chatting!",
-    lb_footer: "Chat more to claim the #1 rank!",
-    btn_lb: "🏆 Leaderboard",
-    btn_refresh: "🔄 Refresh",
-    btn_profile: "🪪 My Profile",
+    lb_your_rank: "Your Rank",
+    btn_all: "All Time",
+    btn_today: "Today",
+    btn_week: "7 Days",
+    btn_karma: "Karma",
+    btn_profile: "My Profile",
+    btn_lb: "Leaderboard",
+    btn_refresh: "Refresh",
     prof_title: "🪪 Profile Card",
     no_perm: "Only group admins can change this!"
   }
@@ -176,6 +192,16 @@ function escXml(str = "") {
     .replace(/'/g, "&apos;");
 }
 
+function safeLatin(str = "", fallback = "Member") {
+  const cleaned = String(str).replace(/[^\x20-\x7E]/g, "").trim();
+  return cleaned || fallback;
+}
+
+function getBdDateKey(offsetDays = 0) {
+  const now = new Date(Date.now() + 6 * 3600 * 1000 - offsetDays * 86400 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
 function userMention(user) {
   if (!user) return "User";
   const name = escHtml([user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "User");
@@ -248,17 +274,123 @@ function getFunny(cfg, key, vars = {}) {
   return fillVars(tpl, vars);
 }
 
-async function tg(env, method, payload = {}) {
-  const res = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/" + method, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
+const DEFAULT_PREMIUM_EMOJIS = {
+  add_group: "5330237710655306682",
+  dashboard: "5334998226636390258",
+  commands: "5323261730283863478",
+  profile: "6129812419028982717",
+  leaderboard: "5843618080713874142",
+  alltime: "5843618080713874142",
+  today: "5330237710655306682",
+  week: "5323261730283863478",
+  karma: "6168100351665773873",
+  refresh: "5334998226636390258",
+  lang: "5323261730283863478",
+  home: "5330237710655306682",
+  close: "",
+  unban: "5334998226636390258",
+  unmute: "5334998226636390258",
+  rmwarn: "5323261730283863478"
+};
+
+let _emojiCache = null;
+let _emojiCacheAt = 0;
+
+async function getEmojiConfig(env) {
+  if (_emojiCache && (Date.now() - _emojiCacheAt) < 15000) return _emojiCache;
+  let saved = null;
   try {
-    return await res.json();
-  } catch {
-    return { ok: false };
+    const raw = await env.BOT_KV.get("sys:emojis");
+    if (raw) saved = JSON.parse(raw);
+  } catch {}
+  const cfg = {
+    enabled: saved && typeof saved.enabled === "boolean" ? saved.enabled : true,
+    map: Object.assign({}, DEFAULT_PREMIUM_EMOJIS, (saved && saved.map) || {})
+  };
+  _emojiCache = cfg;
+  _emojiCacheAt = Date.now();
+  return cfg;
+}
+
+async function saveEmojiConfig(env, cfg) {
+  _emojiCache = cfg;
+  _emojiCacheAt = Date.now();
+  await env.BOT_KV.put("sys:emojis", JSON.stringify(cfg));
+}
+
+function stripLeadingStdEmoji(text) {
+  return String(text || "").replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+\s*/u, "").trim() || String(text || "");
+}
+
+function prepareInlineMarkup(replyMarkup, emojiCfg, useCustomEmoji) {
+  if (!replyMarkup || !Array.isArray(replyMarkup.inline_keyboard)) return { markup: replyMarkup, hasCustom: false };
+  let hasCustom = false;
+  const rows = replyMarkup.inline_keyboard.map((row) =>
+    row.map((btn) => {
+      const clean = Object.assign({}, btn);
+      const ekey = clean.ekey;
+      delete clean.ekey;
+      if (useCustomEmoji && emojiCfg && emojiCfg.enabled && ekey && emojiCfg.map && emojiCfg.map[ekey]) {
+        const cid = String(emojiCfg.map[ekey]).trim();
+        if (/^\d{10,25}$/.test(cid)) {
+          clean.icon_custom_emoji_id = cid;
+          clean.text = stripLeadingStdEmoji(clean.text);
+          hasCustom = true;
+        }
+      }
+      return clean;
+    })
+  );
+  return { markup: Object.assign({}, replyMarkup, { inline_keyboard: rows }), hasCustom };
+}
+
+function extractCustomEmojiIds(msg) {
+  const found = [];
+  const collect = (ents, txt) => {
+    if (!Array.isArray(ents)) return;
+    for (const e of ents) {
+      if (e.type === "custom_emoji" && e.custom_emoji_id) {
+        const ch = txt ? txt.slice(e.offset, e.offset + e.length) : "✨";
+        found.push({ id: String(e.custom_emoji_id), fallback: ch || "✨" });
+      }
+    }
+  };
+  collect(msg.entities, msg.text || "");
+  collect(msg.caption_entities, msg.caption || "");
+  if (!found.length && msg.reply_to_message) {
+    collect(msg.reply_to_message.entities, msg.reply_to_message.text || "");
+    collect(msg.reply_to_message.caption_entities, msg.reply_to_message.caption || "");
   }
+  return found;
+}
+
+async function tg(env, method, payload = {}) {
+  let finalPayload = payload;
+  let hadCustom = false;
+  if (payload && payload.reply_markup && Array.isArray(payload.reply_markup.inline_keyboard)) {
+    const emojiCfg = await getEmojiConfig(env);
+    const prep = prepareInlineMarkup(payload.reply_markup, emojiCfg, true);
+    finalPayload = Object.assign({}, payload, { reply_markup: prep.markup });
+    hadCustom = prep.hasCustom;
+  }
+  const sendOnce = async (bodyObj) => {
+    const res = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/" + method, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bodyObj)
+    });
+    try {
+      return await res.json();
+    } catch {
+      return { ok: false };
+    }
+  };
+  let data = await sendOnce(finalPayload);
+  if (!data.ok && hadCustom) {
+    const fb = prepareInlineMarkup(payload.reply_markup, null, false);
+    data = await sendOnce(Object.assign({}, payload, { reply_markup: fb.markup }));
+  }
+  return data;
 }
 
 async function sendQuotedReply(env, chatId, replyToId, title, body, opts = {}) {
@@ -386,29 +518,193 @@ async function logAction(env, cfg, text) {
   });
 }
 
-// ─── Real-Time Message Counter (Every message counted!) ───
+// ─── Real-Time Message Counter (All-Time + Today + 7 Days!) ───
 async function recordMessageStat(env, cfg, chatId, user) {
   if (!user || user.is_bot) return;
   const uid = String(user.id);
   const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "User";
-  if (!cfg.stats[uid]) cfg.stats[uid] = { n: name, u: user.username || "", c: 0, last: Date.now() };
+  const today = getBdDateKey(0);
+  if (!cfg.stats[uid]) cfg.stats[uid] = { n: name, u: user.username || "", c: 0, d: {}, last: Date.now() };
+  if (!cfg.stats[uid].d) cfg.stats[uid].d = {};
   cfg.stats[uid].c += 1;
+  cfg.stats[uid].d[today] = (cfg.stats[uid].d[today] || 0) + 1;
   cfg.stats[uid].n = name;
   if (user.username) cfg.stats[uid].u = user.username;
   cfg.stats[uid].last = Date.now();
+  // Prune daily buckets older than 7 days
+  const validDays = new Set();
+  for (let i = 0; i < 7; i++) validDays.add(getBdDateKey(i));
+  for (const k of Object.keys(cfg.stats[uid].d)) {
+    if (!validDays.has(k)) delete cfg.stats[uid].d[k];
+  }
   await saveGroup(env, chatId, cfg);
 }
 
-// ─── Visual Dark-Gold Profile Card (SVG -> PNG via wsrv.nl) ───
-function buildProfileCardUrl(origin, params) {
-  const qs = new URLSearchParams(params).toString();
-  const svgUrl = origin + "/card.svg?" + qs;
-  return "https://wsrv.nl/?url=" + encodeURIComponent(svgUrl) + "&output=png&w=900";
+// ─── Leaderboard Ranking Helper (all | today | week | karma) ───
+function getLeaderboardEntries(cfg, tab = "all") {
+  const today = getBdDateKey(0);
+  const weekDays = [];
+  for (let i = 0; i < 7; i++) weekDays.push(getBdDateKey(i));
+  const stats = cfg.stats || {};
+  const karma = cfg.karma || {};
+  const allIds = new Set([...Object.keys(stats), ...Object.keys(karma)]);
+  const entries = [];
+
+  for (const id of allIds) {
+    const s = stats[id] || { n: "User " + id.slice(-4), u: "", c: 0, d: {} };
+    let val = 0;
+    if (tab === "today") val = (s.d && s.d[today]) || 0;
+    else if (tab === "week") val = weekDays.reduce((sum, dk) => sum + ((s.d && s.d[dk]) || 0), 0);
+    else if (tab === "karma") val = karma[id] || 0;
+    else val = s.c || 0;
+
+    if (val > 0) {
+      entries.push({ id, name: s.n || "User", username: s.u || "", val });
+    }
+  }
+  entries.sort((a, b) => b.val - a.val);
+  return entries;
 }
 
+// ─── Visual Leaderboard SVG Card (Rozex Dark Navy/Gold Style!) ───
+function renderLeaderboardSvg(cfg, tab, viewerId) {
+  const entries = getLeaderboardEntries(cfg, tab);
+  const top9 = entries.slice(0, 9);
+  const totalVal = entries.reduce((sum, e) => sum + e.val, 0);
+  const unit = tab === "karma" ? "karma" : "msgs";
+  const tabBadge = tab === "today" ? "TODAY" : tab === "week" ? "7 DAYS" : tab === "karma" ? "KARMA" : "ALL TIME";
+  const groupTitle = escXml(safeLatin(cfg.title || BOT_NAME, BOT_NAME).slice(0, 26));
+
+  const viewerIdx = entries.findIndex((e) => e.id === String(viewerId));
+  const viewerRank = viewerIdx >= 0 ? "#" + (viewerIdx + 1) : "--";
+  const viewerVal = viewerIdx >= 0 ? entries[viewerIdx].val : 0;
+
+  const rowH = 54;
+  const startY = 104;
+  const totalH = Math.max(360, startY + Math.max(1, top9.length) * (rowH + 10) + 66);
+
+  const rowsSvg = top9.map((e, i) => {
+    const y = startY + i * (rowH + 10);
+    const rankNum = i + 1;
+    const isTop1 = rankNum === 1;
+    const isTop2 = rankNum === 2;
+    const isTop3 = rankNum === 3;
+    const rowFill = isTop1 ? "url(#goldRow)" : isTop2 ? "url(#silverRow)" : isTop3 ? "url(#bronzeRow)" : "#171d32";
+    const rowStroke = isTop1 ? "#fbbf24" : isTop2 ? "#94a3b8" : isTop3 ? "#b45309" : "#27304d";
+    const textCol = isTop1 ? "#1c1305" : "#f1f5f9";
+    const valCol = isTop1 ? "#1c1305" : "#fbbf24";
+    const badgeFill = isTop1 ? "#fef08a" : isTop2 ? "#cbd5e1" : isTop3 ? "#d97706" : "#1e2640";
+    const badgeText = isTop1 || isTop2 ? "#0f172a" : "#e2e8f0";
+    const displayLabel = escXml(safeLatin(e.name, e.username ? "@" + e.username : "User " + e.id.slice(-4)).slice(0, 22));
+    const initial = escXml(displayLabel.replace(/^@/, "").charAt(0).toUpperCase() || "U");
+
+    return [
+      '<rect x="36" y="' + y + '" width="828" height="' + rowH + '" rx="14" fill="' + rowFill + '" stroke="' + rowStroke + '" stroke-width="1.5"/>',
+      '<circle cx="72" cy="' + (y + 27) + '" r="16" fill="' + badgeFill + '"/>',
+      '<text x="72" y="' + (y + 33) + '" text-anchor="middle" fill="' + badgeText + '" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="700">' + rankNum + "</text>",
+      '<circle cx="118" cy="' + (y + 27) + '" r="17" fill="' + (isTop1 ? "#291a05" : "#283252") + '" stroke="' + (isTop1 ? "#fef08a" : "#475569") + '" stroke-width="1.5"/>',
+      '<text x="118" y="' + (y + 33) + '" text-anchor="middle" fill="#fde68a" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="700">' + initial + "</text>",
+      '<text x="150" y="' + (y + 33) + '" fill="' + textCol + '" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700">' + displayLabel + "</text>",
+      '<text x="842" y="' + (y + 33) + '" text-anchor="end" fill="' + valCol + '" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700">' + e.val.toLocaleString("en-US") + " " + unit + "  •</text>"
+    ].join("");
+  }).join("");
+
+  const emptySvg = top9.length === 0
+    ? '<text x="450" y="210" text-anchor="middle" fill="#94a3b8" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">No messages recorded yet</text>'
+    : "";
+
+  const footerY = totalH - 24;
+
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="' + totalH + '" viewBox="0 0 900 ' + totalH + '">',
+    "<defs>",
+    '<linearGradient id="lbBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#141933"/><stop offset="100%" stop-color="#1e1538"/></linearGradient>',
+    '<linearGradient id="goldRow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#facc15"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient>',
+    '<linearGradient id="silverRow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#27324a"/><stop offset="100%" stop-color="#1a2238"/></linearGradient>',
+    '<linearGradient id="bronzeRow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#36241b"/><stop offset="100%" stop-color="#1f1826"/></linearGradient>',
+    "</defs>",
+    '<rect width="900" height="' + totalH + '" rx="26" fill="url(#lbBg)"/>',
+    '<rect x="16" y="16" width="868" height="' + (totalH - 32) + '" rx="22" fill="none" stroke="#2d385c" stroke-width="2"/>',
+    '<text x="40" y="58" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" font-weight="700">' + groupTitle + "</text>",
+    '<text x="40" y="84" fill="#94a3b8" font-family="DejaVu Sans,Arial,sans-serif" font-size="15">' + entries.length + " active · " + totalVal.toLocaleString("en-US") + " " + unit + "</text>",
+    '<rect x="720" y="34" width="140" height="32" rx="16" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>',
+    '<text x="790" y="55" text-anchor="middle" fill="#93c5fd" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700">• ' + tabBadge + "</text>",
+    rowsSvg,
+    emptySvg,
+    '<text x="40" y="' + footerY + '" fill="#94a3b8" font-family="DejaVu Sans,Arial,sans-serif" font-size="15">Your Rank: ' + viewerRank + " · " + viewerVal + " " + unit + "</text>",
+    '<text x="860" y="' + footerY + '" text-anchor="end" fill="#64748b" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700">GROUP GUARD</text>',
+    "</svg>"
+  ].join("");
+}
+
+function buildLeaderboardKeyboard(cfg, tab, viewerId) {
+  const mark = (k, label) => (k === tab ? "· " + label + " ·" : label);
+  const gid = cfg.id;
+  return {
+    inline_keyboard: [
+      [
+        { text: mark("all", tUI(cfg, "btn_all")), callback_data: "lb:" + gid + ":all", style: tab === "all" ? "success" : "primary", ekey: "alltime" },
+        { text: mark("today", tUI(cfg, "btn_today")), callback_data: "lb:" + gid + ":today", style: tab === "today" ? "success" : "primary", ekey: "today" },
+        { text: mark("week", tUI(cfg, "btn_week")), callback_data: "lb:" + gid + ":week", style: tab === "week" ? "success" : "primary", ekey: "week" }
+      ],
+      [
+        { text: mark("karma", tUI(cfg, "btn_karma")), callback_data: "lb:" + gid + ":karma", style: tab === "karma" ? "success" : "primary", ekey: "karma" },
+        { text: tUI(cfg, "btn_profile"), callback_data: "ui:prof:" + gid + ":" + viewerId, style: "primary", ekey: "profile" }
+      ]
+    ]
+  };
+}
+
+function buildLeaderboardCaption(cfg, tab, viewerId) {
+  const entries = getLeaderboardEntries(cfg, tab);
+  const subTitle = tab === "today" ? tUI(cfg, "lb_today") : tab === "week" ? tUI(cfg, "lb_week") : tab === "karma" ? tUI(cfg, "lb_karma") : tUI(cfg, "lb_all");
+  const unit = tab === "karma" ? "karma" : "msgs";
+  const top3 = entries.slice(0, 3).map((e, i) => "#" + (i + 1) + ' <a href="tg://user?id=' + e.id + '">' + escHtml(e.name) + "</a> (" + e.val + ")").join(" · ");
+  const idx = entries.findIndex((e) => e.id === String(viewerId));
+  const myLine = idx >= 0
+    ? "<i>" + tUI(cfg, "lb_your_rank") + ": #" + (idx + 1) + " · " + entries[idx].val + " " + unit + "</i>"
+    : "<i>" + tUI(cfg, "lb_your_rank") + ": --</i>";
+  return "◈ <b>" + tUI(cfg, "lb_head") + " — " + escHtml(cfg.title) + " (" + subTitle + ")</b>\n" + (top3 || tUI(cfg, "lb_empty")) + "\n" + myLine;
+}
+
+async function sendLeaderboardCard(env, origin, chatId, replyToId, cfg, tab, viewerId, editMsgId = null) {
+  const svgUrl = origin + "/lb.svg?gid=" + encodeURIComponent(String(cfg.id)) + "&tab=" + tab + "&uid=" + viewerId + "&v=" + Date.now();
+  const photoUrl = "https://wsrv.nl/?url=" + encodeURIComponent(svgUrl) + "&output=png&w=900";
+  const caption = buildLeaderboardCaption(cfg, tab, viewerId);
+  const reply_markup = buildLeaderboardKeyboard(cfg, tab, viewerId);
+
+  if (editMsgId) {
+    const ed = await tg(env, "editMessageMedia", {
+      chat_id: chatId,
+      message_id: editMsgId,
+      media: { type: "photo", media: photoUrl, caption, parse_mode: "HTML" },
+      reply_markup
+    });
+    if (ed.ok) return ed;
+  }
+
+  const res = await tg(env, "sendPhoto", {
+    chat_id: chatId,
+    photo: photoUrl,
+    caption,
+    parse_mode: "HTML",
+    ...(replyToId ? { reply_parameters: { message_id: replyToId, allow_sending_without_reply: true } } : {}),
+    reply_markup
+  });
+
+  if (!res.ok) {
+    const entries = getLeaderboardEntries(cfg, tab).slice(0, 10);
+    const medals = ["🥇", "🥈", "🥉"];
+    const lines = entries.map((e, i) => (medals[i] || (i + 1) + ".") + ' <a href="tg://user?id=' + e.id + '">' + escHtml(e.name) + "</a> — <b>" + e.val + "</b>");
+    return sendQuotedReply(env, chatId, replyToId, tUI(cfg, "lb_head") + " — " + escHtml(cfg.title), lines.join("\n") || tUI(cfg, "lb_empty"), { reply_markup });
+  }
+  return res;
+}
+
+// ─── Visual Dark-Gold Profile Card (SVG -> PNG via wsrv.nl) ───
 function renderProfileCardSvg(p) {
-  const name = escXml((p.get("name") || "Member").slice(0, 22));
-  const sub = escXml((p.get("sub") || "Active Member").slice(0, 30));
+  const name = escXml(safeLatin(p.get("name") || "Member", "Member").slice(0, 22));
+  const sub = escXml(safeLatin(p.get("sub") || "Active Member", "Active Member").slice(0, 30));
   const role = escXml((p.get("role") || "MEMBER").toUpperCase());
   const rank = escXml(p.get("rank") || "1");
   const total = escXml(p.get("total") || "1");
@@ -419,8 +715,8 @@ function renderProfileCardSvg(p) {
   const spanXp = escXml(p.get("sxp") || "50");
   const pct = Math.max(4, Math.min(100, Number(p.get("pct") || "10")));
   const barW = Math.round((pct / 100) * 700);
-  const initial = escXml((p.get("name") || "U").trim().charAt(0).toUpperCase() || "U");
-  const group = escXml((p.get("grp") || BOT_NAME).slice(0, 26));
+  const initial = escXml(name.charAt(0).toUpperCase() || "U");
+  const group = escXml(safeLatin(p.get("grp") || BOT_NAME, BOT_NAME).slice(0, 26));
 
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">',
@@ -443,7 +739,6 @@ function renderProfileCardSvg(p) {
     '<text x="58" y="264" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">' + name + "</text>",
     '<text x="58" y="292" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="16">' + sub + "</text>",
     '<text x="842" y="264" text-anchor="end" fill="#4ade80" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600">• Active now</text>',
-    // 3 Stat Boxes
     '<rect x="55" y="318" width="250" height="86" rx="14" fill="#211b16" stroke="#3b2f23" stroke-width="1.5"/>',
     '<text x="180" y="360" text-anchor="middle" fill="#fbbf24" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">#' + rank + "</text>",
     '<text x="180" y="388" text-anchor="middle" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="14">Rank of ' + total + "</text>",
@@ -453,7 +748,6 @@ function renderProfileCardSvg(p) {
     '<rect x="595" y="318" width="250" height="86" rx="14" fill="#211b16" stroke="#3b2f23" stroke-width="1.5"/>',
     '<text x="720" y="360" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">' + karma + "</text>",
     '<text x="720" y="388" text-anchor="middle" fill="#a8a29e" font-family="DejaVu Sans,Arial,sans-serif" font-size="14">Karma</text>',
-    // Level & XP Bar
     '<rect x="55" y="422" width="790" height="58" rx="14" fill="#211b16" stroke="#3b2f23" stroke-width="1.5"/>',
     '<circle cx="92" cy="451" r="18" fill="url(#gold)"/>',
     '<text x="92" y="457" text-anchor="middle" fill="#1c1917" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700">' + level + "</text>",
@@ -465,27 +759,10 @@ function renderProfileCardSvg(p) {
   ].join("");
 }
 
-function buildLeaderboardContent(cfg) {
-  const sorted = Object.entries(cfg.stats || {}).sort((a, b) => b[1].c - a[1].c);
-  const top10 = sorted.slice(0, 10);
-  const totalMsgs = sorted.reduce((acc, [, d]) => acc + (d.c || 0), 0);
-  const medals = ["🥇", "🥈", "🥉"];
-  const lines = top10.map(([id, d], i) => {
-    const medal = medals[i] || ("<b>" + (i + 1) + ".</b>");
-    const k = cfg.karma?.[id] || 0;
-    const lv = calcLevel(d.c || 0, k).level;
-    return medal + ' <a href="tg://user?id=' + id + '">' + escHtml(d.n || "User") + "</a> — <b>" + d.c + "</b> msg · ⭐" + k + " · Lv." + lv;
-  });
-  const body = lines.length
-    ? lines.join("\n") + "\n\n📊 Total: <b>" + totalMsgs + "</b> messages · <b>" + sorted.length + "</b> active members"
-    : tUI(cfg, "lb_empty");
-  return formatQuote(tUI(cfg, "lb_title") + " — " + escHtml(cfg.title), body, tUI(cfg, "lb_footer"));
-}
-
 async function sendProfileCard(env, origin, chatId, replyToId, cfg, targetUser) {
   const tid = String(targetUser.id);
-  const sorted = Object.entries(cfg.stats || {}).sort((a, b) => b[1].c - a[1].c);
-  const rankIdx = sorted.findIndex(([id]) => id === tid);
+  const sorted = getLeaderboardEntries(cfg, "all");
+  const rankIdx = sorted.findIndex((e) => e.id === tid);
   const rank = rankIdx >= 0 ? rankIdx + 1 : sorted.length + 1;
   const totalMembers = Math.max(1, sorted.length);
   const msgs = cfg.stats?.[tid]?.c || 0;
@@ -501,41 +778,30 @@ async function sendProfileCard(env, origin, chatId, replyToId, cfg, targetUser) 
   const l = getLang(cfg);
   const quote = PROFILE_QUOTES[l][Math.abs(Number(targetUser.id) || 0) % PROFILE_QUOTES[l].length];
 
-  const cardUrl = buildProfileCardUrl(origin, {
-    name: displayName,
-    sub,
-    role,
-    rank: String(rank),
-    total: String(totalMembers),
-    msgs: String(msgs),
-    karma: String(karma),
-    lvl: String(lv.level),
-    cxp: String(lv.curXp),
-    sxp: String(lv.span),
-    pct: String(lv.pct),
-    grp: cfg.title || BOT_NAME,
-    v: String(msgs)
-  });
+  const qs = new URLSearchParams({
+    name: displayName, sub, role,
+    rank: String(rank), total: String(totalMembers),
+    msgs: String(msgs), karma: String(karma),
+    lvl: String(lv.level), cxp: String(lv.curXp), sxp: String(lv.span), pct: String(lv.pct),
+    grp: cfg.title || BOT_NAME, v: String(Date.now())
+  }).toString();
+  const cardUrl = "https://wsrv.nl/?url=" + encodeURIComponent(origin + "/card.svg?" + qs) + "&output=png&w=900";
 
   const caption = userMention(targetUser) + "\n<i>“" + escHtml(quote) + "”</i>";
   const reply_markup = {
     inline_keyboard: [[
-      { text: tUI(cfg, "btn_lb"), callback_data: "ui:lb:" + cfg.id, style: "primary" },
-      { text: tUI(cfg, "btn_refresh"), callback_data: "ui:prof:" + cfg.id + ":" + targetUser.id, style: "success" }
+      { text: "🏆 " + tUI(cfg, "btn_lb"), callback_data: "lb:" + cfg.id + ":all", style: "primary", ekey: "leaderboard" },
+      { text: "🔄 " + tUI(cfg, "btn_refresh"), callback_data: "ui:prof:" + cfg.id + ":" + targetUser.id, style: "success", ekey: "refresh" }
     ]]
   };
 
   const photoRes = await tg(env, "sendPhoto", {
-    chat_id: chatId,
-    photo: cardUrl,
-    caption,
-    parse_mode: "HTML",
+    chat_id: chatId, photo: cardUrl, caption, parse_mode: "HTML",
     ...(replyToId ? { reply_parameters: { message_id: replyToId, allow_sending_without_reply: true } } : {}),
     reply_markup
   });
 
   if (!photoRes.ok) {
-    // Fallback clean text card if external PNG proxy is slow
     const fallback = [
       "👤 " + userMention(targetUser) + " (" + role + ")",
       "🏆 Rank: <b>#" + rank + "</b> of " + totalMembers,
@@ -641,7 +907,7 @@ const MODULES = {
     title: "Profile Card, Leaderboard & Karma",
     body: [
       "› <code>/profile</code> — ভিজ্যুয়াল ডার্ক-গোল্ড প্রোফাইল কার্ড + লেভেল/XP",
-      "› <code>/top</code> · <code>/leaderboard</code> — সবচেয়ে বেশি মেসেজদাতার লিস্ট",
+      "› <code>/top</code> · <code>/leaderboard</code> — ফটো কার্ড লিডারবোর্ড (সবসময় / আজকে / ৭ দিন / কার্মা)",
       "› কারও মেসেজে <code>+</code> বা <code>thanks</code> রিপ্লাই দিলে Karma +1",
       "› <code>/panel</code> · <code>/dashboard</code> — সেটিংস ও Mini App"
     ].join("\n")
@@ -691,8 +957,8 @@ function buildModuleKeyboard(activeKey = "") {
       ],
       [
         { text: lbl("fun", "Fun & Guide"), callback_data: "mod:fun" },
-        { text: "Home", callback_data: "mod:home", style: "primary" },
-        { text: "Close", callback_data: "mod:close", style: "danger" }
+        { text: "Home", callback_data: "mod:home", style: "primary", ekey: "home" },
+        { text: "Close", callback_data: "mod:close", style: "danger", ekey: "close" }
       ]
     ]
   };
@@ -703,18 +969,18 @@ function buildHomePayload(botUsername, origin) {
     "স্বাগতম <b>" + BOT_NAME + "</b>-এ — দ্রুত, ক্লিন ও ফানি ফুল গ্রুপ ম্যানেজমেন্ট বট!",
     "├ অটো-মডারেশন, ব্যান, মিউট, কিক ও ওয়ার্ন",
     "├ স্মার্ট লক, ব্লকলিস্ট, অ্যান্টি-ফ্লাড ও নাইট মোড",
-    "├ ডার্ক-গোল্ড প্রোফাইল কার্ড, রিয়েল-টাইম লিডারবোর্ড ও বাংলা/ইংরেজি ভাষা",
-    "└ লাইভ Mini App ড্যাশবোর্ড ও কাস্টম ফানি রিপ্লাই"
+    "├ ভিজ্যুয়াল প্রোফাইল কার্ড, ফটো লিডারবোর্ড (সবসময়/আজকে/৭ দিন/কার্মা)",
+    "└ লাইভ Mini App ড্যাশবোর্ড ও বাংলা/ইংরেজি ভাষা"
   ].join("\n");
 
   return {
     text: formatQuote(BOT_NAME + " — Smart Group Security", body, "Cloudflare 24/7 · Tap below to start"),
     reply_markup: {
       inline_keyboard: [
-        [{ text: "+ Add to Group", url: "https://t.me/" + botUsername + "?startgroup=true", style: "primary" }],
+        [{ text: "+ Add to Group", url: "https://t.me/" + botUsername + "?startgroup=true", style: "primary", ekey: "add_group" }],
         [
-          { text: "Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success" },
-          { text: "Commands", callback_data: "mod:menu", style: "primary" }
+          { text: "Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success", ekey: "dashboard" },
+          { text: "Commands", callback_data: "mod:menu", style: "primary", ekey: "commands" }
         ]
       ]
     }
@@ -744,9 +1010,9 @@ function buildGroupPanelKeyboard(cfg, origin) {
         { text: "Anti-Raid: " + onOff(cfg.antiraid), callback_data: "cfg:" + cid + ":antiraid", style: st(cfg.antiraid) },
         { text: "Night Mode: " + onOff(cfg.nightMode.enabled), callback_data: "cfg:" + cid + ":nightmode", style: st(cfg.nightMode.enabled) }
       ],
-      [{ text: langLabel, callback_data: "cfg:" + cid + ":lang", style: "primary" }],
-      [{ text: "🎛️ Open Full Mini App", url: origin + "/dashboard", style: "success" }],
-      [{ text: "Close", callback_data: "mod:close", style: "danger" }]
+      [{ text: langLabel, callback_data: "cfg:" + cid + ":lang", style: "primary", ekey: "lang" }],
+      [{ text: "🎛️ Open Full Mini App", url: origin + "/dashboard", style: "success", ekey: "dashboard" }],
+      [{ text: "Close", callback_data: "mod:close", style: "danger", ekey: "close" }]
     ]
   };
 }
@@ -761,7 +1027,6 @@ async function handleUpdate(update, env, ctx, origin) {
   const isGroup = msg.chat.type === "group" || msg.chat.type === "supergroup";
   const text = (msg.text || msg.caption || "").trim();
 
-  // Count EVERY group message immediately for accurate Profile Card & Leaderboard!
   if (isGroup && msg.from && !msg.from.is_bot) {
     const cfgStat = await getGroup(env, msg.chat.id, msg.chat.title);
     await recordMessageStat(env, cfgStat, msg.chat.id, msg.from);
@@ -1043,10 +1308,21 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
   if (cmd === "dashboard") {
     return sendQuotedReply(env, chatId, msg.message_id, "🎛️ " + BOT_NAME + " Dashboard",
       userMention(msg.from) + " — নিচের বাটনে চাপ দিয়ে Mini App ওপেন করো!", {
-        reply_markup: { inline_keyboard: [[{ text: "🎛️ Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success" }]] }
+        reply_markup: { inline_keyboard: [[{ text: "🎛️ Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success", ekey: "dashboard" }]] }
       });
   }
-  if (cmd === "ping") return sendQuotedReply(env, chatId, msg.message_id, "⚡ Pong!", userMention(msg.from) + " — <b>" + BOT_NAME + "</b> 24/7 Live on Cloudflare Edge!");
+  if (cmd === "ping") return sendQuotedReply(env, chatId, msg.message_id, "⚡ Pong!", userMention(msg.from) + " — <b>" + BOT_NAME + " v4</b> 24/7 Live! ✨ Premium Emoji Ready");
+  if (cmd === "emojiid" || cmd === "getemoji") {
+    const found = extractCustomEmojiIds(msg);
+    if (!found.length) {
+      return sendQuotedReply(env, chatId, msg.message_id, "✨ Premium Emoji ID Finder",
+        "যেকোনো টেলিগ্রাম <b>Premium Emoji</b> এই কমান্ডের পাশে পেস্ট করে পাঠাও (যেমন: <code>/emojiid 🌟</code>) অথবা প্রিমিয়াম ইমোজি আছে এমন মেসেজে রিপ্লাই করে <code>/emojiid</code> লেখো!");
+    }
+    const lines = found.map((e, i) => (i + 1) + ". " + escHtml(e.fallback) + " → <code>" + e.id + "</code>").join("\n");
+    const sample = found[0];
+    const hint = "\n\nবাটনে বসাতে: <code>/setemoji profile " + sample.id + "</code>\nটেক্সটে বসাতে: <code>&lt;tg-emoji emoji-id=\"" + sample.id + "\"&gt;" + escHtml(sample.fallback) + "&lt;/tg-emoji&gt;</code>";
+    return sendQuotedReply(env, chatId, msg.message_id, "✨ Premium Emoji ID পাওয়া গেছে!", lines + hint);
+  }
   if (cmd === "id") {
     const target = msg.reply_to_message?.from || msg.from;
     return sendQuotedReply(env, chatId, msg.message_id, "🆔 ID Info", "👤 User: " + userMention(target) + " (<code>" + target.id + "</code>)\n💬 Chat ID: <code>" + chatId + "</code>");
@@ -1140,25 +1416,13 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
   const senderIsAdmin = isAdminStatus(senderStatus);
   if (isGroup && cfg.cleanCommand) ctx.waitUntil(tg(env, "deleteMessage", { chat_id: chatId, message_id: msg.message_id }));
 
-  // ── Profile Card & Leaderboard (New v2!) ──
+  // ── Profile Card & Visual Leaderboard Photo Card (v3!) ──
   if (cmd === "profile" || cmd === "karma") {
     const target = msg.reply_to_message?.from || msg.from;
     return sendProfileCard(env, origin, chatId, msg.message_id, cfg, target);
   }
-
   if (["top", "leaderboard", "stats"].includes(cmd)) {
-    return tg(env, "sendMessage", {
-      chat_id: chatId,
-      text: buildLeaderboardContent(cfg),
-      parse_mode: "HTML",
-      reply_parameters: { message_id: msg.message_id, allow_sending_without_reply: true },
-      reply_markup: {
-        inline_keyboard: [[
-          { text: tUI(cfg, "btn_profile"), callback_data: "ui:prof:" + cfg.id + ":" + msg.from.id, style: "primary" },
-          { text: tUI(cfg, "btn_refresh"), callback_data: "ui:lb:" + cfg.id, style: "success" }
-        ]]
-      }
-    });
+    return sendLeaderboardCard(env, origin, chatId, msg.message_id, cfg, "all", msg.from.id);
   }
 
   if (cmd === "rules") {
@@ -1208,7 +1472,6 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
 
   if (!senderIsAdmin) return sendQuotedReply(env, chatId, msg.message_id, "🚫 No Permission!", userMention(msg.from) + " — " + getFunny(cfg, "not_admin"));
 
-  // ── Language Selector (/lang, /setlang, /langs) ──
   if (cmd === "lang" || cmd === "setlang" || cmd === "langs") {
     const choice = (args[0] || "").toLowerCase();
     if (choice === "bn" || choice === "en") {
@@ -1251,7 +1514,7 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
       const dur = cmd === "tban" ? parseDuration(args[msg.reply_to_message ? 0 : 1]) : null;
       await tg(env, "banChatMember", { chat_id: targetChatId, user_id: target.id, ...(dur ? { until_date: Math.floor(Date.now() / 1000) + dur } : {}) });
       await logAction(env, cfg, "🔨 Ban: " + userMention(target) + " | By: " + userMention(msg.from));
-      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🔨 Banned!", userMention(target) + " — " + getFunny(cfg, "ban"), { reply_markup: { inline_keyboard: [[{ text: "🕊️ Unban", callback_data: "act:unban:" + target.id, style: "success" }]] } });
+      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🔨 Banned!", userMention(target) + " — " + getFunny(cfg, "ban"), { reply_markup: { inline_keyboard: [[{ text: "🕊️ Unban", callback_data: "act:unban:" + target.id, style: "success", ekey: "unban" }]] } });
       return;
     }
     if (cmd === "unban") { await tg(env, "unbanChatMember", { chat_id: targetChatId, user_id: target.id, only_if_banned: true }); return sendQuotedReply(env, chatId, replyTargetId, "🕊️ Unbanned!", userMention(target) + " — " + getFunny(cfg, "unban")); }
@@ -1259,7 +1522,7 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
       const dur = cmd === "tmute" ? parseDuration(args[msg.reply_to_message ? 0 : 1]) : null;
       await tg(env, "restrictChatMember", { chat_id: targetChatId, user_id: target.id, permissions: { can_send_messages: false }, ...(dur ? { until_date: Math.floor(Date.now() / 1000) + dur } : {}) });
       await logAction(env, cfg, "🤐 Mute: " + userMention(target) + " | By: " + userMention(msg.from));
-      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🤐 Muted!", userMention(target) + " — " + getFunny(cfg, "mute"), { reply_markup: { inline_keyboard: [[{ text: "🔊 Unmute", callback_data: "act:unmute:" + target.id, style: "success" }]] } });
+      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "🤐 Muted!", userMention(target) + " — " + getFunny(cfg, "mute"), { reply_markup: { inline_keyboard: [[{ text: "🔊 Unmute", callback_data: "act:unmute:" + target.id, style: "success", ekey: "unmute" }]] } });
       return;
     }
     if (cmd === "unmute") {
@@ -1287,7 +1550,7 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
         return;
       }
       await saveGroup(env, targetChatId, cfg);
-      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "⚠️ Warn (" + count + "/" + cfg.warnLimit + ")", userMention(target) + " — " + getFunny(cfg, "warn", { count, limit: cfg.warnLimit }), { reply_markup: { inline_keyboard: [[{ text: "♻️ Remove Warn", callback_data: "act:rmwarn:" + target.id, style: "primary" }]] } });
+      if (!isSilent) return sendQuotedReply(env, chatId, replyTargetId, "⚠️ Warn (" + count + "/" + cfg.warnLimit + ")", userMention(target) + " — " + getFunny(cfg, "warn", { count, limit: cfg.warnLimit }), { reply_markup: { inline_keyboard: [[{ text: "♻️ Remove Warn", callback_data: "act:rmwarn:" + target.id, style: "primary", ekey: "rmwarn" }]] } });
       return;
     }
     if (cmd === "rmwarn" || cmd === "unwarn") { const tid = String(target.id); cfg.warns[tid] = Math.max(0, (cfg.warns[tid] || 0) - 1); await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, replyTargetId, "♻️ Warn Removed", userMention(target) + " — <b>" + cfg.warns[tid] + "/" + cfg.warnLimit + "</b>"); }
@@ -1407,6 +1670,50 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
     return sendQuotedReply(env, chatId, msg.message_id, "✅ Updated!", "<code>" + key + "</code> saved!");
   }
   if (cmd === "resetfunny") { cfg.funny = {}; await saveGroup(env, targetChatId, cfg); return sendQuotedReply(env, chatId, msg.message_id, "♻️ Reset!", "All funny replies reset."); }
+  if (cmd === "emojis") {
+    const ecfg = await getEmojiConfig(env);
+    const lines = Object.keys(DEFAULT_PREMIUM_EMOJIS).map((k) => {
+      const val = (ecfg.map && ecfg.map[k]) ? "<code>" + ecfg.map[k] + "</code>" : "<i>Default</i>";
+      return "• <b>" + k + "</b>: " + val;
+    }).join("\n");
+    const status = ecfg.enabled ? "🟢 ON" : "🔴 OFF";
+    return sendQuotedReply(env, chatId, msg.message_id, "✨ Premium Button Emojis (" + status + ")",
+      lines + "\n\nবদলাতে: <code>/setemoji profile 6129812419028982717</code>\nঅথবা সরাসরি প্রিমিয়াম ইমোজি পেস্ট করো: <code>/setemoji profile [ইমোজি]</code>\nচালু/বন্ধ: <code>/setemoji on</code> / <code>/setemoji off</code>");
+  }
+  if (cmd === "setemoji") {
+    const ecfg = await getEmojiConfig(env);
+    const slot = (args[0] || "").toLowerCase();
+    if (slot === "on" || slot === "off") {
+      ecfg.enabled = slot === "on";
+      await saveEmojiConfig(env, ecfg);
+      return sendQuotedReply(env, chatId, msg.message_id, "✨ Premium Emojis", "Premium Button Emojis এখন <b>" + (ecfg.enabled ? "ON 🟢" : "OFF 🔴") + "</b> করা হয়েছে!");
+    }
+    if (slot === "reset") {
+      ecfg.enabled = true;
+      ecfg.map = Object.assign({}, DEFAULT_PREMIUM_EMOJIS);
+      await saveEmojiConfig(env, ecfg);
+      return sendQuotedReply(env, chatId, msg.message_id, "♻️ Reset!", "সব Premium Emoji ডিফল্টে রিসেট হয়েছে!");
+    }
+    if (!Object.prototype.hasOwnProperty.call(DEFAULT_PREMIUM_EMOJIS, slot)) {
+      return sendQuotedReply(env, chatId, msg.message_id, "❌ Invalid Slot", "সঠিক স্লট দেখতে <code>/emojis</code> লেখো।");
+    }
+    const rawVal = (args[1] || "").trim().toLowerCase();
+    if (rawVal === "clear" || rawVal === "none" || rawVal === "off") {
+      ecfg.map[slot] = "";
+      await saveEmojiConfig(env, ecfg);
+      return sendQuotedReply(env, chatId, msg.message_id, "✅ Cleared!", "<b>" + slot + "</b> বাটনের প্রিমিয়াম ইমোজি রিমুভ হয়েছে।");
+    }
+    const extracted = extractCustomEmojiIds(msg);
+    const chosenId = extracted.length ? extracted[0].id : (args[1] || "").trim();
+    if (!/^\d{10,25}$/.test(chosenId)) {
+      return sendQuotedReply(env, chatId, msg.message_id, "❌ Invalid Emoji ID",
+        "সরাসরি একটা <b>Premium Emoji</b> পেস্ট করো (যেমন: <code>/setemoji " + slot + " [প্রিমিয়াম ইমোজি]</code>) অথবা সংখ্যার ID দাও!");
+    }
+    ecfg.map[slot] = chosenId;
+    await saveEmojiConfig(env, ecfg);
+    return sendQuotedReply(env, chatId, msg.message_id, "✨ Premium Emoji Saved!",
+      "<b>" + slot + "</b> বাটনে নতুন প্রিমিয়াম ইমোজি (<code>" + chosenId + "</code>) সেট হয়েছে!");
+  }
   if (cmd === "export") return sendQuotedReply(env, chatId, msg.message_id, "📦 Backup JSON", "<pre>" + escHtml(JSON.stringify(cfg, null, 2).slice(0, 3800)) + "</pre>");
 }
 
@@ -1416,25 +1723,21 @@ async function handleCallback(cb, env, ctx, origin) {
   const msgId = cb.message?.message_id;
   const user = cb.from;
 
-  // Profile Card & Leaderboard Refresh/Switch Buttons
+  // Interactive Visual Leaderboard Tab Switch (All Time / Today / 7 Days / Karma)
+  if (data.startsWith("lb:")) {
+    const [, gidStr, tab] = data.split(":");
+    const gid = Number(gidStr);
+    const cfg = await getGroup(env, gid);
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🔄 Loading..." });
+    const hasPhoto = !!(cb.message && cb.message.photo);
+    return sendLeaderboardCard(env, origin, chatId, null, cfg, tab || "all", user.id, hasPhoto ? msgId : null);
+  }
+
   if (data.startsWith("ui:")) {
     const [, kind, gidStr, uidStr] = data.split(":");
     const gid = Number(gidStr);
     const cfg = await getGroup(env, gid);
-    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🔄 Updated!" });
-    if (kind === "lb") {
-      return tg(env, "sendMessage", {
-        chat_id: chatId,
-        text: buildLeaderboardContent(cfg),
-        parse_mode: "HTML",
-        reply_markup: {
-          inline_keyboard: [[
-            { text: tUI(cfg, "btn_profile"), callback_data: "ui:prof:" + gid + ":" + user.id, style: "primary" },
-            { text: tUI(cfg, "btn_refresh"), callback_data: "ui:lb:" + gid, style: "success" }
-          ]]
-        }
-      });
-    }
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🔄 Loading..." });
     if (kind === "prof") {
       const targetId = Number(uidStr) || user.id;
       const mRes = await tg(env, "getChatMember", { chat_id: gid, user_id: targetId });
@@ -1444,7 +1747,6 @@ async function handleCallback(cb, env, ctx, origin) {
     return;
   }
 
-  // Language Switcher Callback
   if (data.startsWith("lang:")) {
     const [, gidStr, newLang] = data.split(":");
     const gid = Number(gidStr);
@@ -1584,7 +1886,7 @@ function renderDashboardHtml() {
     ".btn{width:100%;padding:12px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}",
     ".toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#052e16;padding:10px 18px;border-radius:999px;font-weight:700;display:none}",
     "</style></head><body>",
-    '<div class="header"><h2>🛡️ ' + BOT_NAME + '</h2><span class="badge">v2 Live</span></div>',
+    '<div class="header"><h2>🛡️ ' + BOT_NAME + '</h2><span class="badge">v4 Live ✨</span></div>',
     '<div class="card"><label>তোমার গ্রুপ বেছে নাও</label><select id="groupSelect"><option value="">লোড হচ্ছে...</option></select></div>',
     '<div id="settingsArea" style="display:none;"><div class="card">',
     '<label>🌐 গ্রুপের ভাষা (Language)</label><select id="lang"><option value="bn">🇧🇩 বাংলা (Bengali)</option><option value="en">🇬🇧 English</option></select>',
@@ -1620,15 +1922,25 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/" && request.method === "GET") {
-      return new Response("🛡️ " + BOT_NAME + " v2 is Live 24/7 on Cloudflare Workers!", {
+      return new Response("🛡️ " + BOT_NAME + " v4 is Live 24/7 on Cloudflare Workers!", {
         headers: { "Content-Type": "text/plain; charset=utf-8" }
       });
     }
 
-    // Dynamic Dark-Gold Profile Card SVG Endpoint
     if (url.pathname === "/card.svg" && request.method === "GET") {
       return new Response(renderProfileCardSvg(url.searchParams), {
         headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=60" }
+      });
+    }
+
+    // Dynamic Visual Leaderboard Photo Card Endpoint
+    if (url.pathname === "/lb.svg" && request.method === "GET") {
+      const gid = Number(url.searchParams.get("gid") || "0");
+      const tab = url.searchParams.get("tab") || "all";
+      const uid = url.searchParams.get("uid") || "0";
+      const cfg = gid ? await getGroup(env, gid) : defaultGroupConfig(0, BOT_NAME);
+      return new Response(renderLeaderboardSvg(cfg, tab, uid), {
+        headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "no-store" }
       });
     }
 
@@ -1646,16 +1958,18 @@ export default {
           { command: "start", description: "হোম মেনু ও বট শুরু" },
           { command: "help", description: "সব কমান্ড লিস্ট (১৩ মডিউল)" },
           { command: "profile", description: "ভিজ্যুয়াল প্রোফাইল কার্ড ও লেভেল" },
-          { command: "leaderboard", description: "টপ অ্যাক্টিভ লিডারবোর্ড" },
+          { command: "leaderboard", description: "ফটো লিডারবোর্ড (সবসময়/আজকে/৭ দিন/কার্মা)" },
           { command: "lang", description: "গ্রুপের ভাষা (বাংলা / English)" },
           { command: "panel", description: "ইন্টারঅ্যাক্টিভ সেটিংস প্যানেল" },
           { command: "dashboard", description: "Mini App ড্যাশবোর্ড ওপেন" },
+          { command: "emojis", description: "প্রিমিয়াম বাটন ইমোজি সেটিংস" },
+          { command: "emojiid", description: "যেকোনো প্রিমিয়াম ইমোজির ID বের করো" },
           { command: "rules", description: "গ্রুপের নিয়মকানুন" }
         ]
       });
       return new Response(JSON.stringify({
         ok: true,
-        bot: BOT_NAME + " v2",
+        bot: BOT_NAME + " v4",
         webhook: wh.ok ? "✅ Connected" : wh,
         dashboard_button: menu.ok ? "✅ Dashboard Button Set" : menu,
         commands: cmds.ok ? "✅ Commands Registered" : cmds
