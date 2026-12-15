@@ -816,117 +816,200 @@ async function sendProfileCard(env, origin, chatId, replyToId, cfg, targetUser) 
 
 const MODULES = {
   admin: {
-    title: "Admin & Group Setup",
+    title: "অ্যাডমিন ও গ্রুপ সেটআপ",
     body: [
-      "› <code>/adminlist</code> · <code>/staff</code> — অ্যাডমিন লিস্ট দেখো",
-      "› <code>/promote</code> · <code>/demote</code> — অ্যাডমিন বানাও/সরাও",
-      "› <code>/title &lt;text&gt;</code> · <code>/lang</code> — ভাষা (BN/EN) বদলাও",
-      "› <code>/setgtitle</code> · <code>/setgdesc</code> · <code>/invitelink</code>",
-      "› <code>/setfunny &lt;key&gt; &lt;text&gt;</code> — ফানি রিপ্লাই এডিট"
+      "› <code>/adminlist</code> — গ্রুপের সব অ্যাডমিনের তালিকা দেখো",
+      "› <code>/staff</code> — অ্যাডমিন ও স্টাফ তালিকা দেখো",
+      "› <code>/promote</code> — কাউকে গ্রুপের অ্যাডমিন বানাও",
+      "› <code>/demote</code> — কারও অ্যাডমিন পাওয়ার সরাও",
+      "› <code>/title &lt;text&gt;</code> — অ্যাডমিনের কাস্টম টাইটেল সেট করো",
+      "› <code>/lang</code> — গ্রুপের ভাষা (বাংলা / English) বদলাও",
+      "› <code>/setgtitle &lt;নাম&gt;</code> — গ্রুপের নাম পরিবর্তন করো",
+      "› <code>/setgdesc &lt;বিবরণ&gt;</code> — গ্রুপের ডিসক্রিপশন বদলাও",
+      "› <code>/invitelink</code> — গ্রুপের ইনভাইট লিংক বের করো",
+      "› <code>/setfunny &lt;key&gt; &lt;text&gt;</code> — বটের ফানি রিপ্লাই এডিট করো",
+      "› <code>/panel</code> — বাটন দিয়ে সব সেটিংস কন্ট্রোল করো"
     ].join("\n")
   },
   bans: {
-    title: "Bans, Mutes & Kicks",
+    title: "ব্যান, মিউট ও কিক",
     body: [
-      "› <code>/ban</code> · <code>/dban</code> · <code>/sban</code> · <code>/tban 10m</code>",
-      "› <code>/unban</code> — ব্যান থেকে মুক্তি দাও",
-      "› <code>/mute</code> · <code>/dmute</code> · <code>/smute</code> · <code>/tmute 1h</code>",
-      "› <code>/unmute</code> — মুখের কসটেপ খোলো",
-      "› <code>/kick</code> · <code>/dkick</code> · <code>/skick</code> · <code>/softban</code> · <code>/kickme</code>"
+      "› <code>/ban</code> — ইউজারকে গ্রুপ থেকে স্থায়ীভাবে ব্যান করো",
+      "› <code>/dban</code> — মেসেজ ডিলিট করে সাথে সাথে ব্যান করো",
+      "› <code>/sban</code> — চুপচাপ (সাইলেন্ট) ব্যান করো",
+      "› <code>/tban 10m</code> — নির্দিষ্ট সময়ের জন্য ব্যান করো (যেমন 10m, 1h, 1d)",
+      "› <code>/unban</code> — ব্যান হওয়া ইউজারকে আনব্যান করো",
+      "› <code>/mute</code> — ইউজারের মেসেজ পাঠানো বন্ধ করো",
+      "› <code>/dmute</code> — মেসেজ ডিলিট করে মিউট করো",
+      "› <code>/smute</code> — চুপচাপ (সাইলেন্ট) মিউট করো",
+      "› <code>/tmute 1h</code> — নির্দিষ্ট সময়ের জন্য মিউট করো",
+      "› <code>/unmute</code> — মিউট খুলে আবার কথা বলার সুযোগ দাও",
+      "› <code>/kick</code> — গ্রুপ থেকে বের করে দাও (আবার জয়েন করতে পারবে)",
+      "› <code>/dkick</code> — মেসেজ ডিলিট করে কিক করো",
+      "› <code>/skick</code> — চুপচাপ কিক করো",
+      "› <code>/softban</code> — কিক করে তার আগের সব মেসেজ মুছে দাও",
+      "› <code>/kickme</code> — ইউজার নিজেই গ্রুপ থেকে বের হয়ে যাবে"
     ].join("\n")
   },
   warns: {
-    title: "Warnings & Approvals",
+    title: "ওয়ার্ন ও অ্যাপ্রুভাল",
     body: [
-      "› <code>/warn</code> · <code>/dwarn</code> · <code>/swarn</code> · <code>/warns</code>",
-      "› <code>/rmwarn</code> · <code>/unwarn</code> · <code>/resetwarn</code> · <code>/resetallwarns</code>",
-      "› <code>/warnlimit &lt;n&gt;</code> · <code>/warnmode ban|mute|kick</code>",
-      "› <code>/approve</code> · <code>/unapprove</code> · <code>/approved</code> — হোয়াইটলিস্ট"
+      "› <code>/warn</code> — নিয়ম ভাঙলে ইউজারকে সতর্কবার্তা দাও",
+      "› <code>/dwarn</code> — মেসেজ ডিলিট করে ওয়ার্ন দাও",
+      "› <code>/swarn</code> — চুপচাপ (সাইলেন্ট) ওয়ার্ন দাও",
+      "› <code>/warns</code> — কার কতগুলো ওয়ার্ন হয়েছে তা দেখো",
+      "› <code>/rmwarn</code> — শেষ ১টি ওয়ার্ন কমিয়ে দাও",
+      "› <code>/unwarn</code> — ইউজারের ১টি ওয়ার্ন তুলে নাও",
+      "› <code>/resetwarn</code> — একজনের সব ওয়ার্ন ০ করে দাও",
+      "› <code>/resetallwarns</code> — পুরো গ্রুপের সবার ওয়ার্ন রিসেট করো",
+      "› <code>/warnlimit &lt;n&gt;</code> — সর্বোচ্চ কয়টা ওয়ার্ন হলে শাস্তি হবে তা সেট করো",
+      "› <code>/warnmode ban|mute|kick</code> — ওয়ার্ন পূর্ণ হলে কী শাস্তি হবে তা ঠিক করো",
+      "› <code>/approve</code> — ইউজারকে হোয়াইটলিস্ট করো (লক/ফ্লাড ধরবে না)",
+      "› <code>/unapprove</code> — হোয়াইটলিস্ট থেকে বাদ দাও",
+      "› <code>/approved</code> — হোয়াইটলিস্টে থাকা সবার লিস্ট দেখো"
     ].join("\n")
   },
   greetings: {
-    title: "Greetings & CAPTCHA",
+    title: "ওয়েলকাম ও ক্যাপচা",
     body: [
-      "› <code>/welcome on|off</code> · <code>/setwelcome</code> · <code>/resetwelcome</code>",
-      "› <code>/welcomedelete &lt;sec&gt;</code> — অটো-ডিলিট টাইমার",
-      "› <code>/goodbye on|off</code> · <code>/setgoodbye</code> · <code>/resetgoodbye</code>",
-      "› <code>/captcha on|off</code> · <code>/captchamode button|math|emoji</code>"
+      "› <code>/welcome on|off</code> — নতুন মেম্বার এলে স্বাগতম মেসেজ চালু/বন্ধ করো",
+      "› <code>/setwelcome &lt;text&gt;</code> — কাস্টম ওয়েলকাম মেসেজ সেট করো",
+      "› <code>/resetwelcome</code> — ওয়েলকাম মেসেজ ডিফল্টে ফিরিয়ে আনো",
+      "› <code>/welcomedelete &lt;sec&gt;</code> — কত সেকেন্ড পর ওয়েলকাম মুছবে তা সেট করো",
+      "› <code>/goodbye on|off</code> — কেউ চলে গেলে বিদায়ী মেসেজ চালু/বন্ধ করো",
+      "› <code>/setgoodbye &lt;text&gt;</code> — কাস্টম গুডবাই মেসেজ সেট করো",
+      "› <code>/resetgoodbye</code> — গুডবাই মেসেজ ডিফল্টে ফিরিয়ে আনো",
+      "› <code>/captcha on|off</code> — নতুন মেম্বারের জন্য মানুষ যাচাই (Captcha) চালু/বন্ধ করো",
+      "› <code>/captchamode button|math|emoji</code> — ক্যাপচার ধরন বদলাও"
     ].join("\n")
   },
   locks: {
-    title: "Locks, Blocklists & Night Mode",
+    title: "লক, ব্লকলিস্ট ও নাইট মোড",
     body: [
-      "› <code>/lock &lt;type&gt;</code> · <code>/unlock &lt;type&gt;</code> · <code>/locks</code> · <code>/locktypes</code>",
-      "› <code>/lockall</code> · <code>/unlockall</code> — এক ক্লিকে সব লক/আনলক",
-      "› <code>/addblocklist &lt;word&gt;</code> · <code>/rmblocklist</code> · <code>/blacklist</code>",
-      "› <code>/fsub @channel|off</code> · <code>/nightmode on|off [0 6]</code>"
+      "› <code>/lock &lt;type&gt;</code> — নির্দিষ্ট জিনিস বন্ধ করো (যেমন links, photo, sticker)",
+      "› <code>/unlock &lt;type&gt;</code> — লক করা জিনিস আবার চালু করো",
+      "› <code>/locks</code> — বর্তমানে কী কী লক আছে তা দেখো",
+      "› <code>/locktypes</code> — কী কী লক করা যায় তার পুরো তালিকা দেখো",
+      "› <code>/lockall</code> — এক ক্লিকে গ্রুপের সবকিছু লক করো",
+      "› <code>/unlockall</code> — এক ক্লিকে সব লক খুলে দাও",
+      "› <code>/addblocklist &lt;word&gt;</code> — কোনো খারাপ শব্দ নিষিদ্ধ (Block) করো",
+      "› <code>/rmblocklist &lt;word&gt;</code> — নিষিদ্ধ শব্দ তালিকা থেকে সরাও",
+      "› <code>/blacklist</code> — সব নিষিদ্ধ শব্দের তালিকা দেখো",
+      "› <code>/fsub @channel|off</code> — নির্দিষ্ট চ্যানেলে জয়েন ছাড়া মেসেজ বন্ধ করো",
+      "› <code>/nightmode on|off [0 6]</code> — রাতে (যেমন ১২টা–৬টা) গ্রুপ লক রাখো"
     ].join("\n")
   },
   flood: {
-    title: "Anti-Flood & Anti-Raid",
+    title: "অ্যান্টি-ফ্লাড ও অ্যান্টি-রেইড",
     body: [
-      "› <code>/flood</code> — ফ্লাড সেটিংস দেখো",
-      "› <code>/setflood &lt;n|off&gt;</code> — একটানা মেসেজ লিমিট",
-      "› <code>/floodmode mute|ban|kick|warn</code> — স্প্যাম শাস্তি",
-      "› <code>/antiraid on|off</code> — হঠাৎ রেইড হলে নতুন জয়েন আটকানো"
+      "› <code>/flood</code> — বর্তমান অ্যান্টি-ফ্লাড সেটিংস দেখো",
+      "› <code>/setflood &lt;n|off&gt;</code> — একটানা কয়টা মেসেজ দিলে স্প্যাম ধরবে তা সেট করো",
+      "› <code>/floodmode mute|ban|kick|warn</code> — স্প্যাম করলে কী শাস্তি হবে তা ঠিক করো",
+      "› <code>/antiraid on|off</code> — হঠাৎ স্প্যাম অ্যাটাক হলে নতুন জয়েন আটকানো চালু/বন্ধ করো"
     ].join("\n")
   },
   feds: {
-    title: "Federations (Multi-Group Ban)",
+    title: "ফেডারেশন (মাল্টি-গ্রুপ ব্যান)",
     body: [
-      "› <code>/newfed &lt;name&gt;</code> · <code>/joinfed &lt;fed_id&gt;</code> · <code>/leavefed</code>",
-      "› <code>/fedinfo</code> · <code>/fban</code> · <code>/unfban</code>"
+      "› <code>/newfed &lt;name&gt;</code> — নতুন ফেডারেশন তৈরি করো",
+      "› <code>/joinfed &lt;fed_id&gt;</code> — এই গ্রুপকে কোনো ফেডারেশনে যুক্ত করো",
+      "› <code>/leavefed</code> — ফেডারেশন থেকে গ্রুপ বের করে নাও",
+      "› <code>/fedinfo</code> — ফেডারেশনের তথ্য ও ব্যান সংখ্যা দেখো",
+      "› <code>/fban</code> — ফেডারেশনের সব গ্রুপ থেকে একসাথে ব্যান করো",
+      "› <code>/unfban</code> — ফেডারেশনের সব গ্রুপ থেকে আনব্যান করো"
     ].join("\n")
   },
   notes: {
-    title: "Notes, Filters & Rules",
+    title: "নোটস, ফিল্টার ও রুলস",
     body: [
-      "› <code>/save &lt;name&gt; &lt;text&gt;</code> · <code>/get &lt;name&gt;</code> · <code>#name</code>",
-      "› <code>/notes</code> · <code>/clear &lt;name&gt;</code>",
-      "› <code>/filter &lt;word&gt; &lt;reply&gt;</code> · <code>/stop &lt;word&gt;</code> · <code>/filters</code>",
-      "› <code>/rules</code> · <code>/setrules &lt;text&gt;</code> · <code>/clearrules</code>"
+      "› <code>/save &lt;name&gt; &lt;text&gt;</code> — শর্টকাট নোট সেভ করো",
+      "› <code>/get &lt;name&gt;</code> — সেভ করা নোট বের করে দেখাও",
+      "› <code>#name</code> — হ্যাশট্যাগ লিখে সরাসরি নোট দেখাও",
+      "› <code>/notes</code> — গ্রুপের সব নোটের তালিকা দেখো",
+      "› <code>/clear &lt;name&gt;</code> — কোনো সেভ করা নোট ডিলিট করো",
+      "› <code>/filter &lt;word&gt; &lt;reply&gt;</code> — নির্দিষ্ট শব্দ লিখলে বট অটো রিপ্লাই দেবে",
+      "› <code>/stop &lt;word&gt;</code> — অটো রিপ্লাই ফিল্টার বন্ধ করো",
+      "› <code>/filters</code> — সব অটো ফিল্টারের তালিকা দেখো",
+      "› <code>/rules</code> — গ্রুপের নিয়মকানুন দেখাও",
+      "› <code>/setrules &lt;text&gt;</code> — গ্রুপের নিয়মকানুন সেট করো",
+      "› <code>/clearrules</code> — গ্রুপের নিয়মকানুন মুছে ফেলো"
     ].join("\n")
   },
   cleaning: {
-    title: "Purges, Pins & Cleaning",
+    title: "পার্জ, পিন ও ক্লিনিং",
     body: [
-      "› <code>/del</code> · <code>/purge</code> — একসাথে অনেক মেসেজ ডিলিট",
-      "› <code>/pin</code> · <code>/unpin</code> · <code>/unpinall</code>",
-      "› <code>/cleanservice on|off</code> · <code>/cleancommand on|off</code>"
+      "› <code>/del</code> — রিপ্লাই করা মেসেজটি ডিলিট করো",
+      "› <code>/purge</code> — রিপ্লাই করা মেসেজ থেকে একসাথে অনেক মেসেজ ডিলিট করো",
+      "› <code>/pin</code> — মেসেজ গ্রুপের ওপরে পিন করো",
+      "› <code>/unpin</code> — পিন করা মেসেজটি খুলে ফেলো",
+      "› <code>/unpinall</code> — গ্রুপের সব পিন করা মেসেজ একসাথে খোলো",
+      "› <code>/cleanservice on|off</code> — জয়েন/লিভ নোটিফিকেশন অটো ডিলিট চালু/বন্ধ করো",
+      "› <code>/cleancommand on|off</code> — ইউজারদের কমান্ড মেসেজ অটো ডিলিট চালু/বন্ধ করো"
     ].join("\n")
   },
   logs: {
-    title: "Logs, Connections & Reports",
+    title: "লগ, কানেকশন ও রিপোর্ট",
     body: [
-      "› <code>/setlog &lt;channel_id&gt;</code> · <code>/unsetlog</code> · <code>/logchannel</code>",
-      "› <code>/connect &lt;group_id&gt;</code> · <code>/disconnect</code> · <code>/mygroups</code>",
-      "› <code>/report</code> · <code>@admin</code> — অ্যাডমিনদের জরুরি রিপোর্ট"
+      "› <code>/setlog &lt;channel_id&gt;</code> — অ্যাক্টিভিটি লগ চ্যানেল সেট করো",
+      "› <code>/unsetlog</code> — লগ চ্যানেল রিমুভ করো",
+      "› <code>/logchannel</code> — বর্তমান লগ চ্যানেল কোনটি তা দেখো",
+      "› <code>/connect &lt;group_id&gt;</code> — প্রাইভেট চ্যাট থেকে গ্রুপ কন্ট্রোল করো",
+      "› <code>/disconnect</code> — কানেক্ট করা গ্রুপ ডিসকানেক্ট করো",
+      "› <code>/mygroups</code> — তোমার কানেক্ট করা গ্রুপগুলোর তালিকা দেখো",
+      "› <code>/report</code> — কোনো মেসেজ অ্যাডমিনদের কাছে রিপোর্ট করো",
+      "› <code>@admin</code> — সব অ্যাডমিনকে জরুরি মেনশন দাও"
     ].join("\n")
   },
   stats: {
-    title: "Profile Card, Leaderboard & Karma",
+    title: "প্রোফাইল, লিডারবোর্ড ও কার্মা",
     body: [
-      "› <code>/profile</code> — ভিজ্যুয়াল ডার্ক-গোল্ড প্রোফাইল কার্ড + লেভেল/XP",
-      "› <code>/top</code> · <code>/leaderboard</code> — ফটো কার্ড লিডারবোর্ড (সবসময় / আজকে / ৭ দিন / কার্মা)",
-      "› কারও মেসেজে <code>+</code> বা <code>thanks</code> রিপ্লাই দিলে Karma +1",
-      "› <code>/panel</code> · <code>/dashboard</code> — সেটিংস ও Mini App"
+      "› <code>/profile</code> — তোমার ডার্ক-গোল্ড প্রোফাইল কার্ড, র‍্যাংক ও লেভেল দেখো",
+      "› <code>/leaderboard</code> — গ্রুপের সেরা অ্যাক্টিভ মেম্বারদের ফটো কার্ড দেখো",
+      "› <code>/top</code> — শর্টকাটে লিডারবোর্ড কার্ড দেখো",
+      "› <code>+</code> বা <code>thanks</code> — কারও মেসেজে রিপ্লাই দিলে তার Karma +1 বাড়বে",
+      "› <code>/panel</code> — ইনলাইন বাটন দিয়ে গ্রুপ সেটিংস বদলাও",
+      "› <code>/dashboard</code> — ফুল Mini App ড্যাশবোর্ড ওপেন করো"
     ].join("\n")
   },
   utils: {
-    title: "Utils, AFK, Language & Backup",
+    title: "টুলস, AFK, ভাষা ও ব্যাকআপ",
     body: [
-      "› <code>/lang</code> · <code>/setlang bn|en</code> — বাংলা বা ইংরেজি সেট করো",
-      "› <code>/afk [reason]</code> · <code>/id</code> · <code>/info</code> · <code>/chatinfo</code> · <code>/ping</code>",
-      "› <code>/export</code> · <code>/dice</code> · <code>/dart</code> · <code>/basketball</code> · <code>/football</code> · <code>/slot</code>"
+      "› <code>/lang</code> — গ্রুপের ভাষা (বাংলা / English) বদলাও",
+      "› <code>/setlang bn|en</code> — কমান্ড দিয়ে সরাসরি ভাষা সেট করো",
+      "› <code>/afk [কারণ]</code> — আমি এখন ব্যস্ত আছি (AFK) মোড চালু করো",
+      "› <code>/id</code> — নিজের বা কারও Telegram ID ও গ্রুপ ID দেখো",
+      "› <code>/info</code> — ইউজারের বিস্তারিত তথ্য দেখো",
+      "› <code>/chatinfo</code> — গ্রুপের বিস্তারিত তথ্য দেখো",
+      "› <code>/ping</code> — বট অনলাইন আছে কি না তা চেক করো",
+      "› <code>/export</code> — গ্রুপ সেটিংসের ব্যাকআপ JSON বের করো",
+      "› <code>/dice</code> — লুডু ছক্কা (🎲) গেম খেলো",
+      "› <code>/dart</code> — ডার্ট (🎯) গেম খেলো",
+      "› <code>/basketball</code> — বাস্কেটবল (🏀) গেম খেলো",
+      "› <code>/football</code> — ফুটবল (⚽) গেম খেলো",
+      "› <code>/slot</code> — স্লট মেশিন (🎰) গেম খেলো"
     ].join("\n")
   },
   fun: {
-    title: "Fun, Roasts & Guide",
+    title: "ফান, রোস্ট ও গেমস",
     body: [
-      "› <code>/roast</code> · <code>/compliment</code> · <code>/joke</code> · <code>/fact</code>",
-      "› <code>/truth</code> · <code>/dare</code> · <code>/wyr</code> · <code>/8ball</code> · <code>/coin</code> · <code>/choose</code>",
-      "› <code>/ship</code> · <code>/iq</code> · <code>/aura</code> · <code>/rate</code>",
-      "› <code>/slap</code> · <code>/hug</code> · <code>/pat</code> · <code>/bonk</code>"
+      "› <code>/roast</code> — বন্ধুকে মজার রোস্ট করো",
+      "› <code>/compliment</code> — কাউকে মিষ্টি প্রশংসা করো",
+      "› <code>/joke</code> — মজার জোকস পড়ো",
+      "› <code>/fact</code> — অজানা মজার তথ্য জানো",
+      "› <code>/truth</code> — সত্যি বলার প্রশ্ন পাও",
+      "› <code>/dare</code> — মজার চ্যালেঞ্জ (Dare) নাও",
+      "› <code>/wyr</code> — দুইটা অপশনের মজার প্রশ্ন (Would You Rather)",
+      "› <code>/8ball</code> — ম্যাজিক বলকে ভবিষ্যৎ জিজ্ঞেস করো",
+      "› <code>/coin</code> — কয়েন টস (Heads/Tails) করো",
+      "› <code>/choose A, B</code> — দুটোর মধ্যে বটকে বেছে নিতে বলো",
+      "› <code>/ship</code> — দুজনের ম্যাচিং স্কোর চেক করো",
+      "› <code>/iq</code> — মজার IQ টেস্ট করো",
+      "› <code>/aura</code> — অরা (Aura) লেভেল চেক করো",
+      "› <code>/rate</code> — বটকে দিয়ে রেটিং নাও",
+      "› <code>/slap</code> — মজা করে চড় মারো",
+      "› <code>/hug</code> — ভালোবাসার হাগ দাও",
+      "› <code>/pat</code> — আদর করে মাথায় হাত বুলিয়ে দাও",
+      "› <code>/bonk</code> — দুষ্টুমি করলে বনক (Bonk) দাও"
     ].join("\n")
   }
 };
@@ -964,7 +1047,111 @@ function buildModuleKeyboard(activeKey = "") {
   };
 }
 
-function buildHomePayload(botUsername, origin) {
+async function getBotCfg(env) {
+  let saved = null;
+  try {
+    saved = await env.BOT_KV.get("sys:botcfg", "json");
+  } catch {}
+  return Object.assign({
+    owners: [],
+    joinChannel: "",
+    joinLink: "",
+    joinEnabled: true
+  }, saved || {});
+}
+
+async function saveBotCfg(env, bcfg) {
+  await env.BOT_KV.put("sys:botcfg", JSON.stringify(bcfg));
+}
+
+function isBotOwner(bcfg, userId) {
+  if (!bcfg || !Array.isArray(bcfg.owners)) return false;
+  return bcfg.owners.includes(Number(userId));
+}
+
+async function trackUserAndGroup(env, msg) {
+  try {
+    if (msg.from && !msg.from.is_bot && msg.chat?.type === "private") {
+      const users = (await env.BOT_KV.get("sys:users", "json")) || [];
+      if (!users.includes(msg.from.id)) {
+        users.push(msg.from.id);
+        await env.BOT_KV.put("sys:users", JSON.stringify(users.slice(-2000)));
+      }
+    }
+    if (msg.chat && (msg.chat.type === "group" || msg.chat.type === "supergroup")) {
+      const groups = (await env.BOT_KV.get("sys:groups", "json")) || [];
+      if (!groups.includes(msg.chat.id)) {
+        groups.push(msg.chat.id);
+        await env.BOT_KV.put("sys:groups", JSON.stringify(groups.slice(-1000)));
+      }
+    }
+  } catch {}
+}
+
+function buildStartJoinPayload(bcfg) {
+  const link = bcfg.joinLink || ("https://t.me/" + String(bcfg.joinChannel || "").replace(/^@/, ""));
+  const body = [
+    "বটের সব ফিচার ব্যবহার করতে হলে প্রথমে আমাদের অফিশিয়াল চ্যানেলে জয়েন করতে হবে।",
+    "├ নিচের <b>📢 চ্যানেলে জয়েন করুন</b> বাটনে চাপ দিয়ে জয়েন করো",
+    "└ জয়েন করার পর <b>✅ জয়েন করেছি</b> বাটনে চাপ দাও"
+  ].join("\n");
+  return {
+    text: formatQuote("📢 চ্যানেলে জয়েন বাধ্যতামূলক", body, "Join Channel to Unlock Bot"),
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "📢 চ্যানেলে জয়েন করুন", url: link, style: "primary" }],
+        [{ text: "✅ জয়েন করেছি — প্রবেশ করুন", callback_data: "bot:verify_join", style: "success" }]
+      ]
+    }
+  };
+}
+
+async function checkStartChannelJoined(env, bcfg, userId) {
+  if (!bcfg.joinEnabled || !bcfg.joinChannel) return true;
+  if (isBotOwner(bcfg, userId)) return true;
+  const res = await tg(env, "getChatMember", { chat_id: bcfg.joinChannel, user_id: userId });
+  if (!res.ok) return true;
+  const st = res.result?.status;
+  return st === "member" || st === "administrator" || st === "creator";
+}
+
+async function buildAdminPanelPayload(env, bcfg) {
+  const users = (await env.BOT_KV.get("sys:users", "json")) || [];
+  const groups = (await env.BOT_KV.get("sys:groups", "json")) || [];
+  const ecfg = await getEmojiConfig(env);
+  const joinState = (bcfg.joinEnabled && bcfg.joinChannel) ? ("🟢 ON (" + escHtml(bcfg.joinChannel) + ")") : "🔴 OFF";
+  const body = [
+    "👑 <b>বট ওনার কন্ট্রোল প্যানেল</b>",
+    "├ 👥 মোট প্রাইভেট ইউজার: <b>" + users.length + "</b>",
+    "├ 🛡️ মোট অ্যাক্টিভ গ্রুপ: <b>" + groups.length + "</b>",
+    "├ 📢 স্টার্ট ফোর্স-জয়েন: <b>" + joinState + "</b>",
+    "└ ✨ প্রিমিয়াম বাটন ইমোজি: <b>" + (ecfg.enabled ? "ON 🟢" : "OFF 🔴") + "</b>"
+  ].join("\n");
+  return {
+    text: formatQuote(BOT_NAME + " — Admin Panel", body, "Owner Controls · Tap below"),
+    reply_markup: {
+      inline_keyboard: [
+        [
+          { text: "📊 বট স্ট্যাটাস", callback_data: "adm:stats", style: "primary" },
+          { text: "📣 ব্রডকাস্ট", callback_data: "adm:broadcast", style: "success" }
+        ],
+        [
+          { text: "📢 জয়েন চ্যানেল সেট", callback_data: "adm:join", style: "primary" },
+          { text: bcfg.joinEnabled ? "🟢 ফোর্স-জয়েন: ON" : "🔴 ফোর্স-জয়েন: OFF", callback_data: "adm:togglejoin", style: bcfg.joinEnabled ? "success" : "danger" }
+        ],
+        [
+          { text: ecfg.enabled ? "✨ ইমোজি: ON" : "✨ ইমোজি: OFF", callback_data: "adm:toggleemoji", style: ecfg.enabled ? "success" : "danger" },
+          { text: "🏠 Home", callback_data: "mod:home", style: "primary", ekey: "home" }
+        ],
+        [
+          { text: "❌ Close", callback_data: "mod:close", style: "danger", ekey: "close" }
+        ]
+      ]
+    }
+  };
+}
+
+function buildHomePayload(botUsername, origin, isOwner = false) {
   const body = [
     "স্বাগতম <b>" + BOT_NAME + "</b>-এ — দ্রুত, ক্লিন ও ফানি ফুল গ্রুপ ম্যানেজমেন্ট বট!",
     "├ অটো-মডারেশন, ব্যান, মিউট, কিক ও ওয়ার্ন",
@@ -981,7 +1168,8 @@ function buildHomePayload(botUsername, origin) {
         [
           { text: "Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success", ekey: "dashboard" },
           { text: "Commands", callback_data: "mod:menu", style: "primary", ekey: "commands" }
-        ]
+        ],
+        ...(isOwner ? [[{ text: "👑 Admin Panel", callback_data: "adm:main", style: "danger" }]] : [])
       ]
     }
   };
@@ -1024,8 +1212,50 @@ async function handleUpdate(update, env, ctx, origin) {
   if (msg.from) await cacheUser(env, msg.from);
   if (msg.new_chat_members || msg.left_chat_member) return handleServiceMessage(msg, env, ctx);
 
+  await trackUserAndGroup(env, msg);
   const isGroup = msg.chat.type === "group" || msg.chat.type === "supergroup";
   const text = (msg.text || msg.caption || "").trim();
+
+  if (!isGroup && msg.from && !msg.from.is_bot && text && !text.startsWith("/")) {
+    const waitMode = await env.BOT_KV.get("adm:wait:" + msg.from.id);
+    if (waitMode === "broadcast") {
+      await env.BOT_KV.delete("adm:wait:" + msg.from.id);
+      const users = (await env.BOT_KV.get("sys:users", "json")) || [];
+      const groups = (await env.BOT_KV.get("sys:groups", "json")) || [];
+      const targets = [...new Set([...users, ...groups])];
+      let sentOk = 0, sentFail = 0;
+      const notice = formatQuote("📢 অ্যাডমিন নোটিশ", escHtml(text), BOT_NAME);
+      for (const tid of targets) {
+        const r = await tg(env, "sendMessage", { chat_id: tid, text: notice, parse_mode: "HTML" });
+        if (r.ok) sentOk++; else sentFail++;
+      }
+      return sendQuotedReply(env, msg.chat.id, msg.message_id, "📣 ব্রডকাস্ট সম্পন্ন!",
+        "✅ সফলভাবে পাঠানো হয়েছে: <b>" + sentOk + "</b>\n❌ ব্যর্থ হয়েছে: <b>" + sentFail + "</b>");
+    }
+    if (waitMode === "setjoin") {
+      await env.BOT_KV.delete("adm:wait:" + msg.from.id);
+      const bcfg = await getBotCfg(env);
+      const raw = text.trim();
+      if (raw.toLowerCase() === "off" || raw.toLowerCase() === "clear") {
+        bcfg.joinEnabled = false;
+        bcfg.joinChannel = "";
+        bcfg.joinLink = "";
+      } else if (raw.includes("|")) {
+        const parts = raw.split("|");
+        bcfg.joinChannel = parts[0].trim();
+        bcfg.joinLink = parts[1].trim();
+        bcfg.joinEnabled = true;
+      } else {
+        const ch = raw.startsWith("@") ? raw : ("@" + raw.replace(/^https?:\/\/t\.me\//i, "").replace(/\//g, ""));
+        bcfg.joinChannel = ch;
+        bcfg.joinLink = "https://t.me/" + ch.replace(/^@/, "");
+        bcfg.joinEnabled = true;
+      }
+      await saveBotCfg(env, bcfg);
+      const panel = await buildAdminPanelPayload(env, bcfg);
+      return tg(env, "sendMessage", { chat_id: msg.chat.id, text: panel.text, parse_mode: "HTML", reply_markup: panel.reply_markup });
+    }
+  }
 
   if (isGroup && msg.from && !msg.from.is_bot) {
     const cfgStat = await getGroup(env, msg.chat.id, msg.chat.title);
@@ -1293,8 +1523,66 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
   const botUsername = meRes.result?.username || "GroupGuardBot";
 
   if (cmd === "start") {
-    const home = buildHomePayload(botUsername, origin);
+    const bcfg = await getBotCfg(env);
+    if (!bcfg.owners.length && msg.from) {
+      bcfg.owners.push(msg.from.id);
+      await saveBotCfg(env, bcfg);
+    }
+    if (!isGroup && msg.from) {
+      const joined = await checkStartChannelJoined(env, bcfg, msg.from.id);
+      if (!joined) {
+        const jp = buildStartJoinPayload(bcfg);
+        return tg(env, "sendMessage", { chat_id: chatId, text: jp.text, parse_mode: "HTML", reply_markup: jp.reply_markup });
+      }
+    }
+    const isOwner = isBotOwner(bcfg, msg.from?.id);
+    const home = buildHomePayload(botUsername, origin, isOwner);
     return tg(env, "sendMessage", { chat_id: chatId, text: home.text, parse_mode: "HTML", reply_markup: home.reply_markup });
+  }
+  if (cmd === "admin" || cmd === "ownerpanel") {
+    const bcfg = await getBotCfg(env);
+    if (!bcfg.owners.length && msg.from) {
+      bcfg.owners.push(msg.from.id);
+      await saveBotCfg(env, bcfg);
+    }
+    if (!isBotOwner(bcfg, msg.from?.id)) {
+      return sendQuotedReply(env, chatId, msg.message_id, "🚫 অ্যাক্সেস নেই", "এই অ্যাডমিন প্যানেল শুধুমাত্র বট ওনারের জন্য!");
+    }
+    const panel = await buildAdminPanelPayload(env, bcfg);
+    return tg(env, "sendMessage", { chat_id: chatId, text: panel.text, parse_mode: "HTML", reply_markup: panel.reply_markup });
+  }
+  if (cmd === "setjoin") {
+    const bcfg = await getBotCfg(env);
+    if (!isBotOwner(bcfg, msg.from?.id)) return sendQuotedReply(env, chatId, msg.message_id, "🚫 অ্যাক্সেস নেই", "শুধুমাত্র বট ওনার এটি সেট করতে পারবেন।");
+    if (!argText) return sendQuotedReply(env, chatId, msg.message_id, "📢 স্টার্ট জয়েন চ্যানেল", "ব্যবহার: <code>/setjoin @channel</code> অথবা <code>/setjoin off</code>");
+    if (argText.toLowerCase() === "off") {
+      bcfg.joinEnabled = false;
+      bcfg.joinChannel = "";
+      bcfg.joinLink = "";
+    } else if (argText.includes("|")) {
+      const parts = argText.split("|");
+      bcfg.joinChannel = parts[0].trim();
+      bcfg.joinLink = parts[1].trim();
+      bcfg.joinEnabled = true;
+    } else {
+      const ch = argText.startsWith("@") ? argText : ("@" + argText.replace(/^https?:\/\/t\.me\//i, "").replace(/\//g, ""));
+      bcfg.joinChannel = ch;
+      bcfg.joinLink = "https://t.me/" + ch.replace(/^@/, "");
+      bcfg.joinEnabled = true;
+    }
+    await saveBotCfg(env, bcfg);
+    return sendQuotedReply(env, chatId, msg.message_id, "✅ আপডেট হয়েছে!",
+      bcfg.joinEnabled ? ("এখন বটে <code>/start</code> দিলে <b>" + escHtml(bcfg.joinChannel) + "</b> চ্যানেলে জয়েন করতে বলবে!") : "স্টার্ট ফোর্স-জয়েন বন্ধ করা হয়েছে।");
+  }
+  if (cmd === "addowner" && args[0]) {
+    const bcfg = await getBotCfg(env);
+    if (!isBotOwner(bcfg, msg.from?.id)) return;
+    const newId = Number(args[0]);
+    if (newId && !bcfg.owners.includes(newId)) {
+      bcfg.owners.push(newId);
+      await saveBotCfg(env, bcfg);
+    }
+    return sendQuotedReply(env, chatId, msg.message_id, "👑 ওনার যুক্ত হয়েছে", "User ID: <code>" + newId + "</code>");
   }
   if (cmd === "help" || cmd === "guide") {
     return tg(env, "sendMessage", {
@@ -1311,7 +1599,7 @@ async function handleCommandOrTrigger(msg, env, ctx, origin) {
         reply_markup: { inline_keyboard: [[{ text: "🎛️ Open Dashboard", web_app: { url: origin + "/dashboard" }, style: "success", ekey: "dashboard" }]] }
       });
   }
-  if (cmd === "ping") return sendQuotedReply(env, chatId, msg.message_id, "⚡ Pong!", userMention(msg.from) + " — <b>" + BOT_NAME + " v4</b> 24/7 Live! ✨ Premium Emoji Ready");
+  if (cmd === "ping") return sendQuotedReply(env, chatId, msg.message_id, "⚡ Pong!", userMention(msg.from) + " — <b>" + BOT_NAME + " v5</b> 24/7 Live! ✨ Premium Emoji Ready");
   if (cmd === "emojiid" || cmd === "getemoji") {
     const found = extractCustomEmojiIds(msg);
     if (!found.length) {
@@ -1723,6 +2011,72 @@ async function handleCallback(cb, env, ctx, origin) {
   const msgId = cb.message?.message_id;
   const user = cb.from;
 
+  if (data === "bot:verify_join") {
+    const bcfg = await getBotCfg(env);
+    const joined = await checkStartChannelJoined(env, bcfg, user.id);
+    if (!joined) {
+      return tg(env, "answerCallbackQuery", {
+        callback_query_id: cb.id,
+        text: "⚠️ তুমি এখনো চ্যানেলে জয়েন করোনি! আগে জয়েন করে আবার চাপ দাও।",
+        show_alert: true
+      });
+    }
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ ভেরিফাই সফল হয়েছে!" });
+    const me = await tg(env, "getMe");
+    const home = buildHomePayload(me.result?.username || "GroupGuardBot", origin, isBotOwner(bcfg, user.id));
+    return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: home.text, parse_mode: "HTML", reply_markup: home.reply_markup });
+  }
+
+  if (data.startsWith("adm:")) {
+    const action = data.slice(4);
+    const bcfg = await getBotCfg(env);
+    if (!isBotOwner(bcfg, user.id)) {
+      return tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "🚫 শুধুমাত্র বট ওনার এটি ব্যবহার করতে পারবেন!", show_alert: true });
+    }
+    await tg(env, "answerCallbackQuery", { callback_query_id: cb.id });
+    if (action === "main" || action === "stats") {
+      const panel = await buildAdminPanelPayload(env, bcfg);
+      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: panel.text, parse_mode: "HTML", reply_markup: panel.reply_markup });
+    }
+    if (action === "togglejoin") {
+      if (!bcfg.joinChannel && !bcfg.joinEnabled) {
+        return tg(env, "sendMessage", { chat_id: chatId, text: formatQuote("📢 চ্যানেল সেট নেই", "আগে <b>📢 জয়েন চ্যানেল সেট</b> বাটনে চাপ দিয়ে চ্যানেল যুক্ত করো!"), parse_mode: "HTML" });
+      }
+      bcfg.joinEnabled = !bcfg.joinEnabled;
+      await saveBotCfg(env, bcfg);
+      const panel = await buildAdminPanelPayload(env, bcfg);
+      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: panel.text, parse_mode: "HTML", reply_markup: panel.reply_markup });
+    }
+    if (action === "toggleemoji") {
+      const ecfg = await getEmojiConfig(env);
+      ecfg.enabled = !ecfg.enabled;
+      await saveEmojiConfig(env, ecfg);
+      const panel = await buildAdminPanelPayload(env, bcfg);
+      return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: panel.text, parse_mode: "HTML", reply_markup: panel.reply_markup });
+    }
+    if (action === "join") {
+      await env.BOT_KV.put("adm:wait:" + user.id, "setjoin", { expirationTtl: 600 });
+      return tg(env, "editMessageText", {
+        chat_id: chatId, message_id: msgId,
+        text: formatQuote("📢 স্টার্ট জয়েন চ্যানেল সেট করো",
+          "যে চ্যানেলে জয়েন বাধ্যতামূলক করতে চাও তার ইউজারনেম পাঠাও (যেমন: <code>@MyChannel</code>)\n\nঅথবা প্রাইভেট চ্যানেল হলে পাঠাও: <code>-100123456789 | https://t.me/+invite</code>\nবন্ধ করতে লিখো: <code>off</code>\n\n<i>(মনে রাখবে: বটকে ওই চ্যানেলে অ্যাডমিন রাখতে হবে)</i>"),
+        parse_mode: "HTML",
+        reply_markup: { inline_keyboard: [[{ text: "◀️ ফিরে যাও", callback_data: "adm:main", style: "danger" }]] }
+      });
+    }
+    if (action === "broadcast") {
+      await env.BOT_KV.put("adm:wait:" + user.id, "broadcast", { expirationTtl: 600 });
+      return tg(env, "editMessageText", {
+        chat_id: chatId, message_id: msgId,
+        text: formatQuote("📣 ব্রডকাস্ট মেসেজ",
+          "তুমি এখন যেকোনো মেসেজ লিখে পাঠাও — সেটা বটের সব ইউজার ও গ্রুপে চলে যাবে!\n\nবাতিল করতে নিচের বাটনে চাপ দাও।"),
+        parse_mode: "HTML",
+        reply_markup: { inline_keyboard: [[{ text: "◀️ ফিরে যাও", callback_data: "adm:main", style: "danger" }]] }
+      });
+    }
+    return;
+  }
+
   // Interactive Visual Leaderboard Tab Switch (All Time / Today / 7 Days / Karma)
   if (data.startsWith("lb:")) {
     const [, gidStr, tab] = data.split(":");
@@ -1775,7 +2129,8 @@ async function handleCallback(cb, env, ctx, origin) {
     if (key === "close") return tg(env, "deleteMessage", { chat_id: chatId, message_id: msgId });
     if (key === "home") {
       const me = await tg(env, "getMe");
-      const home = buildHomePayload(me.result?.username || "GroupGuardBot", origin);
+      const bcfg = await getBotCfg(env);
+      const home = buildHomePayload(me.result?.username || "GroupGuardBot", origin, isBotOwner(bcfg, user.id));
       return tg(env, "editMessageText", { chat_id: chatId, message_id: msgId, text: home.text, parse_mode: "HTML", reply_markup: home.reply_markup });
     }
     if (key === "menu") {
@@ -1886,7 +2241,7 @@ function renderDashboardHtml() {
     ".btn{width:100%;padding:12px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}",
     ".toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#052e16;padding:10px 18px;border-radius:999px;font-weight:700;display:none}",
     "</style></head><body>",
-    '<div class="header"><h2>🛡️ ' + BOT_NAME + '</h2><span class="badge">v4 Live ✨</span></div>',
+    '<div class="header"><h2>🛡️ ' + BOT_NAME + '</h2><span class="badge">v5 Live ✨</span></div>',
     '<div class="card"><label>তোমার গ্রুপ বেছে নাও</label><select id="groupSelect"><option value="">লোড হচ্ছে...</option></select></div>',
     '<div id="settingsArea" style="display:none;"><div class="card">',
     '<label>🌐 গ্রুপের ভাষা (Language)</label><select id="lang"><option value="bn">🇧🇩 বাংলা (Bengali)</option><option value="en">🇬🇧 English</option></select>',
@@ -1922,7 +2277,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/" && request.method === "GET") {
-      return new Response("🛡️ " + BOT_NAME + " v4 is Live 24/7 on Cloudflare Workers!", {
+      return new Response("🛡️ " + BOT_NAME + " v5 is Live 24/7 on Cloudflare Workers!", {
         headers: { "Content-Type": "text/plain; charset=utf-8" }
       });
     }
@@ -1964,12 +2319,13 @@ export default {
           { command: "dashboard", description: "Mini App ড্যাশবোর্ড ওপেন" },
           { command: "emojis", description: "প্রিমিয়াম বাটন ইমোজি সেটিংস" },
           { command: "emojiid", description: "যেকোনো প্রিমিয়াম ইমোজির ID বের করো" },
+          { command: "admin", description: "বট ওনার অ্যাডমিন প্যানেল" },
           { command: "rules", description: "গ্রুপের নিয়মকানুন" }
         ]
       });
       return new Response(JSON.stringify({
         ok: true,
-        bot: BOT_NAME + " v4",
+        bot: BOT_NAME + " v5",
         webhook: wh.ok ? "✅ Connected" : wh,
         dashboard_button: menu.ok ? "✅ Dashboard Button Set" : menu,
         commands: cmds.ok ? "✅ Commands Registered" : cmds
@@ -2017,3 +2373,4 @@ export default {
     return new Response("Not Found", { status: 404 });
   }
 };
+```
